@@ -1,0 +1,24 @@
+# ---------- Carpetas de compilación de Visual Studio/.NET ----------
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+
+# ---------- Archivos de configuración local de Visual Studio ----------
+.vs/
+*.user
+*.suo
+
+# ---------- Archivos de configuración con datos sensibles ----------
+# OJO: esto excluye tu appsettings.json (tiene la contraseña de Postgres).
+# Si tu compañero necesita el suyo propio, se comparte aparte (no por GitHub),
+# o se sube un "appsettings.json.example" sin la contraseña real como plantilla.
+appsettings.json
+
+# ---------- Archivos temporales del sistema operativo ----------
+Thumbs.db
+.DS_Store
+
+# ---------- NuGet ----------
+packages/
+*.nupkg

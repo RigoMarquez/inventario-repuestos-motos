@@ -1,0 +1,118 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using Microsoft.EntityFrameworkCore;
+using InventarioRepuestos.Data;
+using InventarioRepuestos.Models;
+
+namespace InventarioRepuestos.Services
+{
+    public class PurchaseOrderService
+    {
+        private readonly AppDbContext _context;
+
+        public PurchaseOrderService(AppDbContext context)
+        {
+            _context = context;
+        }
+
+        // ---------------- CRUD BÁSICO ----------------
+
+        public PurchaseOrder? ObtenerPorId(int id)
+        {
+            return _context.PurchaseOrders
+                .Include(po => po.Supplier)
+                .Include(po => po.Items)
+                    .ThenInclude(i => i.Product)
+                .FirstOrDefault(po => po.Id == id);
+        }
+
+        public List<PurchaseOrder> ObtenerTodos()
+        {
+            return _context.PurchaseOrders
+                .Include(po => po.Supplier)
+                .ToList();
+        }
+
+        // ---------------- EL MÉTODO MÁS IMPORTANTE ----------------
+
+        // Registra una orden de compra COMPLETA: calcula el costo real de cada item
+        // (con el prorrateo de flete/impuesto, según cómo formatee sus facturas ESTE
+        // proveedor en particular), actualiza el stock y el costo promedio de cada
+        // producto, y deja el rastro en InventoryMovement.
+        //
+        // Se asume que "orden" ya viene con su Supplier asignado y su lista de Items
+        // llena (Cantidad, SubtotalFactura, DescuentoFactura, TotalFactura de cada uno,
+        // tal cual salen de la factura) - lo que faltaba calcular es CostoUnitarioFinal.
+        public void RegistrarCompra(PurchaseOrder orden, string usuario)
+        {
+            // Necesitamos el Supplier completo para saber cómo se comporta su formato
+            var proveedor = _context.Suppliers.Find(orden.SupplierId)
+                ?? throw new InvalidOperationException("El proveedor no existe.");
+
+            // 1. Sumar la cantidad total de unidades del pedido, para prorratear
+            decimal cantidadTotalPedido = orden.Items.Sum(i => i.Cantidad);
+
+            if (cantidadTotalPedido == 0)
+                throw new InvalidOperationException("El pedido no tiene items con cantidad.");
+
+            // 2. Decidir qué se prorratea, según la bandera del proveedor
+            //    (esto es exactamente la fórmula que diseñamos con las facturas reales)
+            decimal montoAProrratear = orden.Flete + orden.OtrosGastos;
+
+            if (!proveedor.TotalLineaIncluyeIva)
+            {
+                // El IVA no viene incluido en el TotalFactura de cada línea ->
+                // hay que prorratearlo también, junto con el flete
+                montoAProrratear += orden.Impuesto + orden.ImpuestoConsumo;
+            }
+            // Si TotalLineaIncluyeIva = true, el IVA ya viene sumado dentro de cada
+            // TotalFactura, así que NO se vuelve a prorratear aparte (evita duplicarlo).
+
+            decimal prorrateoUnitario = montoAProrratear / cantidadTotalPedido;
+
+            // 3. Calcular el CostoUnitarioFinal de cada item, y actualizar cada producto
+            foreach (var item in orden.Items)
+            {
+                decimal costoBaseUnitario = item.TotalFactura / item.Cantidad;
+                item.CostoUnitarioFinal = costoBaseUnitario + prorrateoUnitario;
+
+                var producto = _context.Products.Find(item.ProductId)
+                    ?? throw new InvalidOperationException($"El producto {item.ProductId} no existe.");
+
+                // 3a. Recalcular el costo promedio ponderado
+                //     (stock viejo a su costo viejo + stock nuevo a su costo nuevo, dividido entre el total)
+                decimal valorStockViejo = producto.StockActual * producto.CostoPromedio;
+                decimal valorStockNuevo = item.Cantidad * item.CostoUnitarioFinal;
+                decimal stockTotal = producto.StockActual + item.Cantidad;
+
+                producto.CostoPromedio = stockTotal == 0
+                    ? item.CostoUnitarioFinal
+                    : (valorStockViejo + valorStockNuevo) / stockTotal;
+
+                // 3b. Actualizar el stock
+                producto.StockActual = stockTotal;
+
+                // 3c. Dejar el rastro en InventoryMovement, formalmente conectado a este pedido
+                var movimiento = new InventoryMovement
+                {
+                    ProductId = producto.Id,
+                    Tipo = TipoMovimiento.Entrada,
+                    Cantidad = item.Cantidad,
+                    Fecha = orden.Fecha,
+                    PurchaseOrderId = orden.Id,
+                    Origen = $"PurchaseOrder#{orden.Id}",
+                    Usuario = usuario
+                };
+                _context.InventoryMovements.Add(movimiento);
+            }
+
+            orden.Estado = EstadoOrden.Recibida;
+
+            if (orden.Id == 0)
+                _context.PurchaseOrders.Add(orden);
+
+            _context.SaveChanges();
+        }
+    }
+}

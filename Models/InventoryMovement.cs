@@ -18,7 +18,7 @@ namespace InventarioRepuestos.Models
 
         public TipoMovimiento Tipo { get; set; }
         public decimal Cantidad { get; set; }
-        public DateTime Fecha { get; set; } = DateTime.Now;
+        public DateTime Fecha { get; set; } = DateTime.UtcNow;
 
         // Relación FORMAL con el documento que originó este movimiento (antes solo era texto libre).
         // Ambas son "int?" (opcionales) porque un movimiento viene de UNO de los dos, o de ninguno

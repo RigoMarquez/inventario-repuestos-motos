@@ -103,7 +103,7 @@ namespace InventarioRepuestos.Services
                 SupplierId = supplierId,
                 ReferenciaProveedor = referenciaProveedor,
                 UltimoCosto = costoInicial,
-                FechaUltimaCompra = System.DateTime.Now
+                FechaUltimaCompra = System.DateTime.UtcNow
             });
             _context.SaveChanges();
         }
@@ -119,7 +119,7 @@ namespace InventarioRepuestos.Services
                 throw new System.InvalidOperationException("Esa referencia no existe todavía.");
 
             referencia.UltimoCosto = nuevoCosto;
-            referencia.FechaUltimaCompra = System.DateTime.Now;
+            referencia.FechaUltimaCompra = System.DateTime.UtcNow;
             _context.SaveChanges();
         }
     }

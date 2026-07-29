@@ -45,7 +45,7 @@ namespace InventarioRepuestos.Services
                     ProductId = item.ProductId,
                     Tipo = TipoMovimiento.Salida,
                     Cantidad = item.Cantidad,
-                    Fecha = DateTime.Now,
+                    Fecha = DateTime.UtcNow,
                     Origen = "Venta",
                     Usuario = usuario,
                     Nota = $"Venta ID: {venta.Id}, Producto: {producto.Nombre}"

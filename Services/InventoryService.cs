@@ -48,7 +48,7 @@ namespace InventarioRepuestos.Services
                 ProductId = productId,
                 Tipo = tipo,
                 Cantidad = cantidad,
-                Fecha = DateTime.Now,
+                Fecha = DateTime.UtcNow,
                 Origen = "Ajuste manual",
                 Usuario = usuario,
                 Nota = nota

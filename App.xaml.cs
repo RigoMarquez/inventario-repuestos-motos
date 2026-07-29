@@ -33,6 +33,7 @@ namespace InventarioRepuestos
             DbContext = new AppDbContext(optionsBuilder.Options);
 
             // ========== PRUEBA TEMPORAL - BORRAR DESPUÉS DE CONFIRMAR QUE FUNCIONA ==========
+            /*
             var productService = new InventarioRepuestos.Services.ProductService(DbContext);
             var resultados = productService.BuscarPorNombre("farola boxer");
 
@@ -43,6 +44,7 @@ namespace InventarioRepuestos
             }
             MessageBox.Show(mensaje, "Prueba de ProductService");
             // ========== FIN DE LA PRUEBA TEMPORAL ==========
+            */
         }
     }
 }

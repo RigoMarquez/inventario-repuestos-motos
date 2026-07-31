@@ -100,11 +100,20 @@ namespace InventarioRepuestos.Services
                     Tipo = TipoMovimiento.Entrada,
                     Cantidad = item.Cantidad,
                     Fecha = orden.Fecha,
-                    PurchaseOrderId = orden.Id,
-                    Origen = $"PurchaseOrder#{orden.Id}",
+                    // NO asignamos PurchaseOrderId = orden.Id aquí, porque orden.Id
+                    // todavía es 0 (el pedido es nuevo, no se ha guardado todavía -
+                    // la base de datos solo le asigna un Id real al momento de guardar).
+                    // En vez de eso, agregamos el movimiento a la lista de navegación
+                    // de la orden: EF Core detecta esta relación y, cuando guarde,
+                    // resuelve solo el PurchaseOrderId correcto - sin importar que
+                    // en este momento el pedido todavía no tenga Id asignado.
+                    // Origen ya no hace falta con un Id de pedido escrito a mano:
+                    // ahora la conexión real y confiable vive en PurchaseOrderId,
+                    // resuelta automáticamente por la relación de navegación.
+                    Origen = "Compra a proveedor",
                     Usuario = usuario
                 };
-                _context.InventoryMovements.Add(movimiento);
+                orden.MovimientosGenerados.Add(movimiento);
             }
 
             orden.Estado = EstadoOrden.Recibida;

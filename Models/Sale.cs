@@ -15,7 +15,7 @@ namespace InventarioRepuestos.Models
         public string? Usuario { get; set; }   // quién registró esta venta (antes se buscaba indirectamente en MovimientosGenerados)
 
 
-        public List<SaleItem> Items { get; set; } = new();
+        public List<SaleItem> Items { get; set; } = new(); //cada venta tiene varios items, cada uno con su producto, cantidad y precio unitario
 
         // Los InventoryMovement (salidas de stock) generados automáticamente a partir de esta venta.
         public List<InventoryMovement> MovimientosGenerados { get; set; } = new();

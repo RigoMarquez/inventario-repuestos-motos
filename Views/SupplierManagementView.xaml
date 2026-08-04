@@ -1,0 +1,72 @@
+<Window x:Class="InventarioRepuestos.Views.SupplierManagementView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Gestión de Proveedores" Height="600" Width="650">
+
+    <Grid Margin="15">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Lista de proveedores existentes -->
+        <TextBlock Text="Proveedores" FontSize="16" FontWeight="Bold" Grid.Row="0" Margin="0,0,0,10" />
+
+        <DataGrid Grid.Row="1"
+                  ItemsSource="{Binding Proveedores}"
+                  SelectedItem="{Binding ProveedorSeleccionado}"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  Height="180"
+                  Margin="0,0,0,15">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Nombre" Binding="{Binding Nombre}" Width="150" />
+                <DataGridTextColumn Header="Contacto" Binding="{Binding Contacto}" Width="150" />
+                <DataGridTextColumn Header="Teléfono" Binding="{Binding Telefono}" Width="120" />
+                <DataGridCheckBoxColumn Header="Dcto Real" Binding="{Binding ColumnaDescuentoEsReal}" Width="70" />
+                <DataGridCheckBoxColumn Header="IVA en línea" Binding="{Binding TotalLineaIncluyeIva}" Width="80" />
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- Formulario: crear nuevo, o editar el seleccionado arriba -->
+        <StackPanel Grid.Row="2">
+            <TextBlock Text="{Binding ProveedorSeleccionado.Nombre, StringFormat='Editando: {0}', TargetNullValue='Nuevo proveedor'}"
+                       FontWeight="Bold" Margin="0,0,0,10" />
+
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                <TextBlock Text="Nombre:" Width="90" VerticalAlignment="Center" />
+                <TextBox Text="{Binding Nombre, UpdateSourceTrigger=PropertyChanged}" Width="250" Padding="4" />
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                <TextBlock Text="Contacto:" Width="90" VerticalAlignment="Center" />
+                <TextBox Text="{Binding Contacto, UpdateSourceTrigger=PropertyChanged}" Width="250" Padding="4" />
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                <TextBlock Text="Teléfono:" Width="90" VerticalAlignment="Center" />
+                <TextBox Text="{Binding Telefono, UpdateSourceTrigger=PropertyChanged}" Width="250" Padding="4" />
+            </StackPanel>
+
+            <TextBlock Text="Configuración de formato de facturas de este proveedor:"
+                       FontStyle="Italic" Foreground="Gray" Margin="0,0,0,5" />
+
+            <CheckBox Content="La columna de descuento en sus facturas SÍ reduce el precio (ej. Akita)"
+                      IsChecked="{Binding ColumnaDescuentoEsReal}" Margin="0,0,0,5" />
+
+            <CheckBox Content="El total de cada línea YA incluye el IVA sumado (ej. Ayco, Okla)"
+                      IsChecked="{Binding TotalLineaIncluyeIva}" Margin="0,0,0,5" />
+
+            <CheckBox Content="El flete aparece como una fila más de producto (ej. DFG)"
+                      IsChecked="{Binding FleteEsLineaDeProducto}" Margin="0,0,0,10" />
+
+            <StackPanel Orientation="Horizontal">
+                <Button Content="Guardar" Click="BotonGuardar_Click" Padding="12,6" Margin="0,0,10,0" FontWeight="Bold" />
+                <Button Content="Nuevo Proveedor (limpiar)" Click="BotonNuevo_Click" Padding="12,6" />
+            </StackPanel>
+
+            <TextBlock Text="{Binding MensajeResultado}" Margin="0,10,0,0" Foreground="DarkGreen" TextWrapping="Wrap" />
+        </StackPanel>
+    </Grid>
+</Window>

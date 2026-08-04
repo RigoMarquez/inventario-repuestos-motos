@@ -1,24 +1,42 @@
-﻿using System.Text;
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
+﻿using System.Windows;
 
 namespace InventarioRepuestos
 {
-    /// <summary>
-    /// Interaction logic for MainWindow.xaml
-    /// </summary>
     public partial class MainWindow : Window
     {
         public MainWindow()
         {
             InitializeComponent();
+        }
+
+        private void BotonCatalogo_Click(object sender, RoutedEventArgs e)
+        {
+            new Views.ProductListView().Show();
+        }
+
+        private void BotonRegistrarCompra_Click(object sender, RoutedEventArgs e)
+        {
+            new Views.PurchaseOrderView().Show();
+        }
+
+        private void BotonRegistrarVenta_Click(object sender, RoutedEventArgs e)
+        {
+            new Views.SaleView().Show();
+        }
+
+        private void BotonAjusteManual_Click(object sender, RoutedEventArgs e)
+        {
+            new Views.InventoryAdjustmentView().Show();
+        }
+
+        private void BotonGestionProveedores_Click(object sender, RoutedEventArgs e)
+        {
+            new Views.SupplierManagementView().Show();
+        }
+
+        private void BotonGestionCategorias_Click(object sender, RoutedEventArgs e)
+        {
+            new Views.CategoryManagementView().Show();
         }
     }
 }

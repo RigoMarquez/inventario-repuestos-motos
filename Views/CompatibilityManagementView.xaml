@@ -1,0 +1,82 @@
+<Window x:Class="InventarioRepuestos.Views.CompatibilityManagementView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Gestión de Compatibilidad" Height="700" Width="700">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="15">
+
+            <!-- ================= BUSCAR PRODUCTO ================= -->
+            <TextBlock Text="Buscar producto" FontSize="16" FontWeight="Bold" Margin="0,0,0,10" />
+
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                <TextBox Text="{Binding TextoBusquedaProducto, UpdateSourceTrigger=PropertyChanged}" Width="300" Padding="4" />
+                <Button Content="Buscar" Click="BotonBuscarProducto_Click" Margin="10,0,0,0" Padding="10,4" />
+            </StackPanel>
+
+            <DataGrid ItemsSource="{Binding ResultadosBusquedaProducto}"
+                      SelectedItem="{Binding ProductoSeleccionado}"
+                      AutoGenerateColumns="False"
+                      IsReadOnly="True"
+                      Height="120"
+                      Margin="0,0,0,15">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Nombre" Binding="{Binding Nombre}" Width="200" />
+                    <DataGridTextColumn Header="Marca" Binding="{Binding Marca}" Width="120" />
+                </DataGrid.Columns>
+            </DataGrid>
+
+            <Separator Margin="0,0,0,15" />
+
+            <!-- ================= MODELOS COMPATIBLES CON EL PRODUCTO SELECCIONADO ================= -->
+            <TextBlock Text="{Binding ProductoSeleccionado.Nombre, StringFormat='Modelos compatibles con: {0}', TargetNullValue='Selecciona un producto arriba'}"
+                       FontSize="16" FontWeight="Bold" Margin="0,0,0,10" />
+
+            <DataGrid ItemsSource="{Binding CompatibilidadesActuales}"
+                      AutoGenerateColumns="False"
+                      IsReadOnly="True"
+                      Height="120"
+                      Margin="0,0,0,10">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Marca Moto" Binding="{Binding MotorcycleModel.Marca}" Width="150" />
+                    <DataGridTextColumn Header="Modelo" Binding="{Binding MotorcycleModel.Modelo}" Width="150" />
+                    <DataGridTemplateColumn Header="Quitar" Width="80">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Button Content="Quitar" Click="BotonQuitarCompatibilidad_Click" Padding="5,2" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
+                <TextBlock Text="Agregar modelo:" Width="110" VerticalAlignment="Center" />
+                <ComboBox ItemsSource="{Binding TodosLosModelos}"
+                          SelectedItem="{Binding ModeloParaAgregar}"
+                          DisplayMemberPath="NombreCompleto"
+                          Width="220" Margin="0,0,10,0" />
+                <Button Content="Agregar" Click="BotonAgregarCompatibilidad_Click" Padding="10,4" />
+            </StackPanel>
+
+            <Separator Margin="0,0,0,15" />
+
+            <!-- ================= CREAR UN MODELO DE MOTO NUEVO ================= -->
+            <TextBlock Text="¿No existe el modelo que necesitas? Créalo aquí" FontSize="16" FontWeight="Bold" Margin="0,0,0,10" />
+
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                <TextBlock Text="Marca:" Width="60" VerticalAlignment="Center" />
+                <TextBox Text="{Binding NuevaMarca, UpdateSourceTrigger=PropertyChanged}" Width="150" Padding="4" Margin="0,0,15,0" />
+
+                <TextBlock Text="Modelo:" Width="60" VerticalAlignment="Center" />
+                <TextBox Text="{Binding NuevoModelo, UpdateSourceTrigger=PropertyChanged}" Width="150" Padding="4" />
+            </StackPanel>
+
+            <Button Content="Crear Modelo de Moto" Click="BotonCrearModelo_Click"
+                    Padding="10,5" HorizontalAlignment="Left" Margin="0,0,0,15" />
+
+            <TextBlock Text="{Binding MensajeResultado}" Foreground="DarkGreen" TextWrapping="Wrap" />
+
+        </StackPanel>
+    </ScrollViewer>
+</Window>

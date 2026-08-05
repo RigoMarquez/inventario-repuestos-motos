@@ -182,6 +182,10 @@ namespace InventarioRepuestos.ViewModels
                 MensajeResultado = $"Venta registrada correctamente. Total: {venta.Total:C0}";
                 EsError = false;
 
+                // Guardamos la referencia ANTES de vaciar Items - el code-behind
+                // de la View la usa para abrir el recibo con los datos correctos.
+                UltimaVentaRegistrada = venta;
+
                 Items = new ObservableCollection<SaleItem>();
                 OnPropertyChanged(nameof(TotalVenta));
                 NumeroFactura = string.Empty;
@@ -191,8 +195,14 @@ namespace InventarioRepuestos.ViewModels
                 string detalle = ex.InnerException?.Message ?? "(sin detalle adicional)";
                 MensajeResultado = $"Error: {ex.Message}\nDetalle: {detalle}";
                 EsError = true;
+                UltimaVentaRegistrada = null;
             }
         }
+
+        // La última venta que se registró con éxito (null si todavía no hay
+        // ninguna, o si la última intentada falló). El code-behind de SaleView
+        // la usa para saber si debe abrir el recibo.
+        public Sale? UltimaVentaRegistrada { get; private set; }
 
         // ---------------- INotifyPropertyChanged ----------------
         public event PropertyChangedEventHandler? PropertyChanged;

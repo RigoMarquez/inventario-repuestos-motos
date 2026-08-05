@@ -35,6 +35,13 @@ namespace InventarioRepuestos.Views
         {
             string usuario = string.IsNullOrWhiteSpace(TxtUsuario.Text) ? "Sin especificar" : TxtUsuario.Text;
             _viewModel.RegistrarVenta(usuario);
+
+            // Si la venta se registró con éxito, UltimaVentaRegistrada trae el
+            // objeto completo - abrimos el recibo automáticamente con esos datos.
+            if (_viewModel.UltimaVentaRegistrada is not null)
+            {
+                new ReceiptView(_viewModel.UltimaVentaRegistrada).Show();
+            }
         }
 
         private void BotonQuitarItem_Click(object sender, RoutedEventArgs e)

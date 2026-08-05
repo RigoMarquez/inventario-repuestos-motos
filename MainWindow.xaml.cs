@@ -43,5 +43,10 @@ namespace InventarioRepuestos
         {
             new Views.CompatibilityManagementView().Show();
         }
+
+        private void BotonProductos_Click(object sender, RoutedEventArgs e)
+        {
+            new Views.ProductManagementView().Show();
+        }       
     }
 }

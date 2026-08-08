@@ -44,6 +44,12 @@
         Margin="0,0,0,10"
         FontSize="14" />
 
+        <Button Content="Importar Factura con IA"
+        Click="BotonImportarFactura_Click"
+        Padding="10"
+        Margin="0,0,0,10"
+        FontSize="14" />
+
 
     </StackPanel>
 </Window>

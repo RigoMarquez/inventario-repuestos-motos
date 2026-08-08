@@ -47,6 +47,12 @@ namespace InventarioRepuestos
         private void BotonProductos_Click(object sender, RoutedEventArgs e)
         {
             new Views.ProductManagementView().Show();
-        }       
+        }
+
+        private void BotonImportarFactura_Click(object sender, RoutedEventArgs e)
+        {
+            var ventanaPreview = new InventarioRepuestos.Import.ImportPreviewView();
+            ventanaPreview.ShowDialog();
+        }
     }
 }

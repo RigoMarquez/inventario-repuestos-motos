@@ -32,6 +32,11 @@ namespace InventarioRepuestos.Services
         {
             return _context.Suppliers.ToList();
         }
+        //proveedores registrados (conteo)
+        public int ContarProveedores()
+        {
+            return _context.Suppliers.Count();
+        }
 
         public void Actualizar(Supplier proveedor)
         {

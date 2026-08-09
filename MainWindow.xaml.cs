@@ -1,4 +1,6 @@
-﻿using System.Windows;
+﻿using InventarioRepuestos.Data;
+using InventarioRepuestos.Services;
+using System.Windows;
 
 namespace InventarioRepuestos
 {
@@ -7,6 +9,30 @@ namespace InventarioRepuestos
         public MainWindow()
         {
             InitializeComponent();
+            var productService = new ProductService(App.DbContext);
+
+            int productosStockBajo = productService.ProductosConStockBajo().Count;
+
+            TxtStockBajo.Text = productosStockBajo.ToString();
+
+            int cantidadProductos = productService.ContarProductosActivos();
+
+            TxtProductos.Text = cantidadProductos.ToString();
+
+            decimal unidadesStock = productService.SumarStockActual();
+
+            TxtUnidadesStock.Text = unidadesStock.ToString("N0");
+
+            var supplierService = new SupplierService(App.DbContext);
+
+            int cantidadProveedores = supplierService.ContarProveedores();
+            TxtProveedores.Text = cantidadProveedores.ToString();
+
+            var inventoryService = new InventoryService(App.DbContext);
+
+            var ultimosMovimientos = inventoryService.ObtenerUltimosMovimientos(10);
+
+            UltimasOperacionesControl.ItemsSource = ultimosMovimientos;
         }
 
         private void BotonCatalogo_Click(object sender, RoutedEventArgs e)
@@ -53,6 +79,11 @@ namespace InventarioRepuestos
         {
             var ventanaPreview = new InventarioRepuestos.Import.ImportPreviewView();
             ventanaPreview.ShowDialog();
+        }
+
+        private void BotonInicio_Click(object sender, RoutedEventArgs e)
+        {
+            // Ya estamos en el panel principal.
         }
     }
 }

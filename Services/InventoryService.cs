@@ -92,5 +92,14 @@ namespace InventarioRepuestos.Services
                 .OrderByDescending(m => m.Fecha)
                 .ToList();
         }
+
+        public List<InventoryMovement> ObtenerUltimosMovimientos(int cantidad = 5)
+        {
+            return _context.InventoryMovements
+                .Include(m => m.Product)
+                .OrderByDescending(m => m.Fecha)
+                .Take(cantidad)
+                .ToList();
+        }
     }
 }

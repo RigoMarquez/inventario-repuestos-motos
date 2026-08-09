@@ -115,5 +115,17 @@ namespace InventarioRepuestos.Services
                 .Where(spr => spr.ProductId == productId)
                 .ToList();
         }
+
+        //Cuántos productos activos hay en total
+        public int ContarProductosActivos()
+        {
+            return _context.Products.Count(p => p.Activo);
+        }
+
+        //sumar el stock actual de todos los productos activos
+        public decimal SumarStockActual()
+        {
+            return _context.Products.Where(p => p.Activo).Sum(p => p.StockActual);
+        }
     }
 }

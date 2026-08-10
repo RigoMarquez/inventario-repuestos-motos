@@ -8,20 +8,24 @@ namespace InventarioRepuestos.Import
     public partial class ImportPreviewView : Window
     {
         private readonly ImportPreviewViewModel _viewModel;
+        private readonly InventarioRepuestos.Services.ProductService _productService;
+        private readonly InventarioRepuestos.Services.SupplierService _supplierService;
+        private readonly InventarioRepuestos.Services.CategoryService _categoryService;
 
         public ImportPreviewView()
         {
             InitializeComponent();
 
-            var productService = new InventarioRepuestos.Services.ProductService(App.DbContext);
-            var supplierService = new InventarioRepuestos.Services.SupplierService(App.DbContext);
+            _productService = new InventarioRepuestos.Services.ProductService(App.DbContext);
+            _supplierService = new InventarioRepuestos.Services.SupplierService(App.DbContext);
+            _categoryService = new InventarioRepuestos.Services.CategoryService(App.DbContext);
             var purchaseOrderService = new InventarioRepuestos.Services.PurchaseOrderService(App.DbContext);
 
             // La API key sale del appsettings.json, igual que el connection string
             string geminiApiKey = App.Configuracion["GeminiApiKey"]!;
             var aiImportService = new PurchaseOrderAiImportService(geminiApiKey);
 
-            _viewModel = new ImportPreviewViewModel(productService, supplierService, purchaseOrderService, aiImportService);
+            _viewModel = new ImportPreviewViewModel(_productService, _supplierService, purchaseOrderService, aiImportService);
 
             DataContext = _viewModel;
         }
@@ -62,6 +66,40 @@ namespace InventarioRepuestos.Import
         private void ComboProductoManual_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             _viewModel.ActualizarResumen();
+        }
+
+        // Abre el diálogo de creación rápida, pre-llenado con los datos que ya
+        // leyó la IA de esta línea específica (mismo patrón que BotonQuitarItem_Click
+        // de otras pantallas: el DataContext del botón, dentro de una fila del
+        // DataGrid, es automáticamente el objeto de esa fila - en este caso, un LineaPreview).
+        private void BotonCrearProducto_Click(object sender, RoutedEventArgs e)
+        {
+            if (_viewModel.ProveedorSeleccionado is null) return;
+
+            var boton = (Button)sender;
+            var linea = (LineaPreview)boton.DataContext;
+
+            var dialogo = new CrearProductoRapidoView(
+                _productService,
+                _supplierService,
+                _categoryService,
+                _viewModel.ProveedorSeleccionado.Id,
+                linea.Datos.ReferenciaProveedor,
+                linea.Datos.Descripcion,
+                linea.Datos.PrecioUnitarioConDto)
+            {
+                Owner = this
+            };
+
+            if (dialogo.ShowDialog() == true && dialogo.ProductoCreado is not null)
+            {
+                // Conectamos el producto recién creado a esta línea, y lo agregamos
+                // también a la lista general (para que aparezca en los ComboBox
+                // de las demás filas no reconocidas, sin tener que reabrir la pantalla).
+                linea.ProductoSeleccionadoManual = dialogo.ProductoCreado;
+                _viewModel.TodosLosProductos.Add(dialogo.ProductoCreado);
+                _viewModel.ActualizarResumen();
+            }
         }
     }
 }

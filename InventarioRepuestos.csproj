@@ -29,7 +29,6 @@
 
   <ItemGroup>
     <Folder Include="Import\" />
-    <Folder Include="Views\" />
   </ItemGroup>
 
 </Project>

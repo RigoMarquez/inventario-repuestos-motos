@@ -291,6 +291,12 @@
                FontSize="12"
                Foreground="#9CA3AF"/>
 
+                        <Button Content="Ver"
+            Click="BotonVerStockBajo_Click"
+            Margin="0,8,0,0"
+            HorizontalAlignment="Left"
+            Padding="12,4"/>
+
                     </StackPanel>
 
                 </Border>

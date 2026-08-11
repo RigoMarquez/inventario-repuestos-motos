@@ -1,7 +1,4 @@
-﻿using InventarioRepuestos.Data;
-using InventarioRepuestos.DTOs;
-using InventarioRepuestos.Models;
-using InventarioRepuestos.Services;
+﻿using InventarioRepuestos.ViewModels;
 using System.Windows;
 
 namespace InventarioRepuestos
@@ -11,49 +8,18 @@ namespace InventarioRepuestos
         public MainWindow()
         {
             InitializeComponent();
-            var productService = new ProductService(App.DbContext);
 
-            int productosStockBajo = productService.ProductosConStockBajo().Count;
+            var viewModel = new DashboardViewModel();
 
-            TxtStockBajo.Text = productosStockBajo.ToString();
+            TxtStockBajo.Text = viewModel.ProductosStockBajo.ToString();
 
-            int cantidadProductos = productService.ContarProductosActivos();
+            TxtProductos.Text = viewModel.CantidadProductos.ToString();
 
-            TxtProductos.Text = cantidadProductos.ToString();
+            TxtUnidadesStock.Text = viewModel.UnidadesStock.ToString("N0");
 
-            decimal unidadesStock = productService.SumarStockActual();
+            TxtProveedores.Text = viewModel.CantidadProveedores.ToString();
 
-            TxtUnidadesStock.Text = unidadesStock.ToString("N0");
-
-            var supplierService = new SupplierService(App.DbContext);
-
-            int cantidadProveedores = supplierService.ContarProveedores();
-            TxtProveedores.Text = cantidadProveedores.ToString();
-
-            var inventoryService = new InventoryService(App.DbContext);
-
-            var ultimosMovimientos = inventoryService.ObtenerUltimosMovimientos(10);
-            var operaciones = ultimosMovimientos.Select(movimiento =>
-            {
-                string tipo;
-
-                if (movimiento.Tipo == TipoMovimiento.Entrada)
-                    tipo = "Compra";
-                else if (movimiento.Tipo == TipoMovimiento.Salida)
-                    tipo = "Venta";
-                else
-                    tipo = "Ajuste";
-
-                return new DashboardOperationDto
-                {
-                    Producto = movimiento.Product?.Nombre ?? "Producto desconocido",
-                    Tipo = tipo,
-                    Fecha = movimiento.Fecha,
-                    Cantidad = movimiento.Cantidad
-                };
-            }).ToList();
-
-            UltimasOperacionesControl.ItemsSource = operaciones;
+            UltimasOperacionesControl.ItemsSource = viewModel.UltimasOperaciones;
         }
 
         private void BotonCatalogo_Click(object sender, RoutedEventArgs e)
@@ -105,6 +71,12 @@ namespace InventarioRepuestos
         private void BotonInicio_Click(object sender, RoutedEventArgs e)
         {
             // Ya estamos en el panel principal.
+        }
+
+        private void BotonVerStockBajo_Click(object sender, RoutedEventArgs e)
+        {
+            var ventana = new Views.LowStockView();
+            ventana.ShowDialog();
         }
     }
 }

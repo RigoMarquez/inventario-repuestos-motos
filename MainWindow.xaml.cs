@@ -1,4 +1,6 @@
 ﻿using InventarioRepuestos.Data;
+using InventarioRepuestos.DTOs;
+using InventarioRepuestos.Models;
 using InventarioRepuestos.Services;
 using System.Windows;
 
@@ -31,8 +33,27 @@ namespace InventarioRepuestos
             var inventoryService = new InventoryService(App.DbContext);
 
             var ultimosMovimientos = inventoryService.ObtenerUltimosMovimientos(10);
+            var operaciones = ultimosMovimientos.Select(movimiento =>
+            {
+                string tipo;
 
-            UltimasOperacionesControl.ItemsSource = ultimosMovimientos;
+                if (movimiento.Tipo == TipoMovimiento.Entrada)
+                    tipo = "Compra";
+                else if (movimiento.Tipo == TipoMovimiento.Salida)
+                    tipo = "Venta";
+                else
+                    tipo = "Ajuste";
+
+                return new DashboardOperationDto
+                {
+                    Producto = movimiento.Product?.Nombre ?? "Producto desconocido",
+                    Tipo = tipo,
+                    Fecha = movimiento.Fecha,
+                    Cantidad = movimiento.Cantidad
+                };
+            }).ToList();
+
+            UltimasOperacionesControl.ItemsSource = operaciones;
         }
 
         private void BotonCatalogo_Click(object sender, RoutedEventArgs e)

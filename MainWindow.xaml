@@ -433,7 +433,7 @@
                         </Grid.ColumnDefinitions>
 
                         <TextBlock Grid.Column="0"
-                                   Text="Operación"
+                                   Text="Producto"
                                    FontWeight="SemiBold"
                                    Foreground="#6B7280"/>
 
@@ -479,7 +479,7 @@
                                             </Grid.ColumnDefinitions>
 
                                             <TextBlock Grid.Column="0"
-                                   Text="{Binding Product.Nombre}"/>
+                                   Text="{Binding Producto}"/>
 
                                             <TextBlock Grid.Column="1"
                                    Text="{Binding Tipo}"

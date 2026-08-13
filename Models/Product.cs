@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -34,6 +35,15 @@ namespace InventarioRepuestos.Models
         public decimal CostoPromedio { get; set; }           // se recalcula con cada compra
 
         public bool Activo { get; set; } = true;
+
+        // Propiedad calculada, [NotMapped] para que EF Core no intente crear
+        // una columna para esto. Margen REAL (sobre el precio de venta, no
+        // markup sobre el costo) - recuerda la diferencia que discutimos:
+        // markup = (precio-costo)/costo, margen real = (precio-costo)/precio.
+        // Si PrecioVenta es 0, devolvemos 0 para evitar dividir entre cero.
+        [NotMapped]
+        public decimal Margen => PrecioVenta > 0 ? (PrecioVenta - CostoPromedio) / PrecioVenta : 0;
+
 
         public List<ProductCompatibility> Compatibilidades { get; set; } = new();
         // un producto puede tener muchas compatibilidades (ej. un carburador sirve para varios modelos de moto: AKT-125/NKD/SL/SPORT)

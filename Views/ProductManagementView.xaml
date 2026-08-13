@@ -15,11 +15,13 @@
                       Height="200"
                       Margin="0,0,0,15">
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="Sku" Binding="{Binding Sku}" Width="120" />
+                    <DataGridTextColumn Header="Sku" Binding="{Binding Sku}" Width="110" />
                     <DataGridTextColumn Header="Nombre" Binding="{Binding Nombre}" Width="150" />
-                    <DataGridTextColumn Header="Marca" Binding="{Binding Marca}" Width="100" />
-                    <DataGridTextColumn Header="Stock" Binding="{Binding StockActual}" Width="70" />
-                    <DataGridTextColumn Header="Precio" Binding="{Binding PrecioVenta, StringFormat='{}{0:C0}'}" Width="100" />
+                    <DataGridTextColumn Header="Marca" Binding="{Binding Marca}" Width="90" />
+                    <DataGridTextColumn Header="Stock" Binding="{Binding StockActual}" Width="60" />
+                    <DataGridTextColumn Header="Costo" Binding="{Binding CostoPromedio, StringFormat='{}{0:C0}'}" Width="90" />
+                    <DataGridTextColumn Header="Precio" Binding="{Binding PrecioVenta, StringFormat='{}{0:C0}'}" Width="90" />
+                    <DataGridTextColumn Header="Margen" Binding="{Binding Margen, StringFormat='{}{0:P0}'}" Width="70" />
                     <DataGridCheckBoxColumn Header="Activo" Binding="{Binding Activo}" Width="60" />
                 </DataGrid.Columns>
             </DataGrid>

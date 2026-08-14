@@ -1,8 +1,7 @@
 <Window x:Class="InventarioRepuestos.Views.InventoryAdjustmentView"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Ajuste Manual de Inventario" Height="550" Width="650">
-
+        Title="Ajuste Manual de Inventario" Height="580" Width="650">
     <Grid Margin="15">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -11,20 +10,17 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!-- Quién está haciendo el ajuste (recuerda: sin login, solo texto libre) -->
         <StackPanel Orientation="Horizontal" Grid.Row="0" Margin="0,0,0,10">
             <TextBlock Text="Usuario:" VerticalAlignment="Center" Width="70" />
             <TextBox x:Name="TxtUsuario" Width="200" Padding="4" />
         </StackPanel>
 
-        <!-- Búsqueda de producto -->
         <StackPanel Orientation="Horizontal" Grid.Row="1" Margin="0,0,0,10">
             <TextBox Text="{Binding TextoBusqueda, UpdateSourceTrigger=PropertyChanged}"
                      Width="300" Padding="5" />
             <Button Content="Buscar" Click="BotonBuscar_Click" Margin="10,0,0,0" Padding="10,5" />
         </StackPanel>
 
-        <!-- Resultados de la búsqueda: seleccionable, se enlaza a ProductoSeleccionado -->
         <DataGrid Grid.Row="2"
                   ItemsSource="{Binding ResultadosBusqueda}"
                   SelectedItem="{Binding ProductoSeleccionado}"
@@ -39,8 +35,6 @@
             </DataGrid.Columns>
         </DataGrid>
 
-        <!-- Panel de ajuste: aparece siempre, pero solo tiene sentido usarlo
-             cuando ya hay un producto seleccionado arriba -->
         <StackPanel Grid.Row="3">
             <TextBlock Text="{Binding StockActualTexto}" FontWeight="Bold" Margin="0,0,0,10" />
 
@@ -52,6 +46,13 @@
             <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                 <TextBlock Text="Cantidad:" VerticalAlignment="Center" Width="70" />
                 <TextBox Text="{Binding CantidadAjuste, UpdateSourceTrigger=PropertyChanged}" Width="100" Padding="4" />
+            </StackPanel>
+
+            <!-- NUEVO: campo de costo opcional -->
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                <TextBlock Text="Costo (opcional):" VerticalAlignment="Center" Width="110" />
+                <TextBox Text="{Binding CostoUnitarioTexto, UpdateSourceTrigger=PropertyChanged}" Width="100" Padding="4" />
+                <TextBlock Text="Solo si sabes a cuánto costó" VerticalAlignment="Center" Margin="10,0,0,0" Foreground="Gray" FontStyle="Italic" />
             </StackPanel>
 
             <StackPanel Orientation="Horizontal" Margin="0,0,0,10">

@@ -22,7 +22,16 @@ namespace InventarioRepuestos.Services
         // corregir el stock a mano". Sirve tanto para sumar (AjustePositivo, ej. si
         // el conteo físico dio más de lo que el sistema creía) como para restar
         // (AjusteNegativo, ej. una venta hecha fuera del sistema).
-        public void RegistrarAjuste(int productId, decimal cantidad, TipoMovimiento tipo, string usuario, string? nota = null)
+        //
+        // costoUnitario es OPCIONAL:
+        // - Si lo conoces (ej. "sé que esta unidad costó $X"), se usa para recalcular
+        //   CostoPromedio con el mismo promedio ponderado que PurchaseOrderService.
+        // - Si NO lo das (el caso más común: corrección de conteo, no sabes el costo),
+        //   CostoPromedio NO se toca. Es la opción más segura: asumir $0 (lo que
+        //   hacíamos antes) siempre distorsiona el promedio hacia abajo; no tocarlo
+        //   equivale a asumir que esas unidades costaron igual que el promedio actual,
+        //   que es la suposición más neutral posible cuando no hay dato real.
+        public void RegistrarAjuste(int productId, decimal cantidad, TipoMovimiento tipo, string usuario, string? nota = null, decimal? costoUnitario = null)
         {
             if (tipo != TipoMovimiento.AjustePositivo && tipo != TipoMovimiento.AjusteNegativo)
                 throw new ArgumentException("Este método es solo para ajustes manuales (AjustePositivo/AjusteNegativo).");
@@ -32,6 +41,20 @@ namespace InventarioRepuestos.Services
 
             if (tipo == TipoMovimiento.AjustePositivo)
             {
+                // Solo si se especificó un costo real, recalculamos el promedio ponderado
+                // (misma fórmula que en PurchaseOrderService.RegistrarCompra)
+                if (costoUnitario.HasValue)
+                {
+                    decimal valorStockViejo = producto.StockActual * producto.CostoPromedio;
+                    decimal valorStockNuevo = cantidad * costoUnitario.Value;
+                    decimal stockTotal = producto.StockActual + cantidad;
+
+                    producto.CostoPromedio = stockTotal == 0
+                        ? costoUnitario.Value
+                        : (valorStockViejo + valorStockNuevo) / stockTotal;
+                }
+                // Si no se dio costo, CostoPromedio se queda exactamente igual - no se toca.
+
                 producto.StockActual += cantidad;
             }
             else // AjusteNegativo
@@ -41,6 +64,8 @@ namespace InventarioRepuestos.Services
                         $"No se puede ajustar: el producto solo tiene {producto.StockActual} unidades, se intentó restar {cantidad}.");
 
                 producto.StockActual -= cantidad;
+                // CostoPromedio nunca cambia al restar: quitar unidades no afecta
+                // el costo promedio de las que quedan.
             }
 
             var movimiento = new InventoryMovement

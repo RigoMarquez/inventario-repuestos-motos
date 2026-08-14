@@ -1,24 +1,17 @@
-﻿using InventarioRepuestos.Data;
-using InventarioRepuestos.DTOs;
+﻿using InventarioRepuestos.DTOs;
 using InventarioRepuestos.Models;
 using InventarioRepuestos.Services;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 
 namespace InventarioRepuestos.ViewModels
 {
-    internal class DashboardViewModel
+    public class DashboardViewModel : INotifyPropertyChanged
     {
         private readonly ProductService _productService;
         private readonly SupplierService _supplierService;
         private readonly InventoryService _inventoryService;
-
-        public int ProductosStockBajo { get; }
-        public int CantidadProductos { get; }
-        public decimal UnidadesStock { get; }
-        public int CantidadProveedores { get; }
-
-        public List<DashboardOperationDto> UltimasOperaciones { get; }
 
         public DashboardViewModel()
         {
@@ -26,26 +19,65 @@ namespace InventarioRepuestos.ViewModels
             _supplierService = new SupplierService(App.DbContext);
             _inventoryService = new InventoryService(App.DbContext);
 
-            ProductosStockBajo =
-                _productService.ProductosConStockBajo().Count;
+            Cargar();
+        }
 
-            CantidadProductos =
-                _productService.ContarProductosActivos();
+        // ---------------- PROPIEDADES (con campanita, mismo patrón de siempre) ----------------
 
-            UnidadesStock =
-                _productService.SumarStockActual();
+        private int _productosStockBajo;
+        public int ProductosStockBajo
+        {
+            get => _productosStockBajo;
+            set { _productosStockBajo = value; OnPropertyChanged(nameof(ProductosStockBajo)); }
+        }
 
-            CantidadProveedores =
-                _supplierService.ContarProveedores();
+        private int _cantidadProductos;
+        public int CantidadProductos
+        {
+            get => _cantidadProductos;
+            set { _cantidadProductos = value; OnPropertyChanged(nameof(CantidadProductos)); }
+        }
 
-            var ultimosMovimientos =
-                _inventoryService.ObtenerUltimosMovimientos(10);
+        private decimal _unidadesStock;
+        public decimal UnidadesStock
+        {
+            get => _unidadesStock;
+            set { _unidadesStock = value; OnPropertyChanged(nameof(UnidadesStock)); }
+        }
+
+        private int _cantidadProveedores;
+        public int CantidadProveedores
+        {
+            get => _cantidadProveedores;
+            set { _cantidadProveedores = value; OnPropertyChanged(nameof(CantidadProveedores)); }
+        }
+
+        private List<DashboardOperationDto> _ultimasOperaciones = new();
+        public List<DashboardOperationDto> UltimasOperaciones
+        {
+            get => _ultimasOperaciones;
+            set { _ultimasOperaciones = value; OnPropertyChanged(nameof(UltimasOperaciones)); }
+        }
+
+        // ---------------- MÉTODOS ----------------
+
+        // Separado del constructor a propósito: así, si algún día quieres un
+        // botón "Refrescar" en el dashboard, solo necesitas llamar Cargar()
+        // de nuevo - como todas las propiedades ya tienen su campanita, la
+        // pantalla se actualizaría sola, sin tocar el XAML para nada.
+        public void Cargar()
+        {
+            ProductosStockBajo = _productService.ProductosConStockBajo().Count;
+            CantidadProductos = _productService.ContarProductosActivos();
+            UnidadesStock = _productService.SumarStockActual();
+            CantidadProveedores = _supplierService.ContarProveedores();
+
+            var ultimosMovimientos = _inventoryService.ObtenerUltimosMovimientos(10);
 
             UltimasOperaciones = ultimosMovimientos
                 .Select(movimiento =>
                 {
                     string tipo;
-
                     if (movimiento.Tipo == TipoMovimiento.Entrada)
                         tipo = "Compra";
                     else if (movimiento.Tipo == TipoMovimiento.Salida)
@@ -55,17 +87,18 @@ namespace InventarioRepuestos.ViewModels
 
                     return new DashboardOperationDto
                     {
-                        Producto = movimiento.Product?.Nombre
-                                   ?? "Producto desconocido",
-
+                        Producto = movimiento.Product?.Nombre ?? "Producto desconocido",
                         Tipo = tipo,
-
                         Fecha = movimiento.Fecha,
-
                         Cantidad = movimiento.Cantidad
                     };
                 })
                 .ToList();
         }
+
+        // ---------------- INotifyPropertyChanged ----------------
+        public event PropertyChangedEventHandler? PropertyChanged;
+        protected void OnPropertyChanged(string nombre) =>
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nombre));
     }
 }

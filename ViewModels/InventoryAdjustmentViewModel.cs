@@ -59,6 +59,19 @@ namespace InventarioRepuestos.ViewModels
             set { _cantidadAjuste = value; OnPropertyChanged(nameof(CantidadAjuste)); }
         }
 
+        // NUEVO: opcional - solo se usa si el usuario SÍ conoce el costo de las
+        // unidades que está agregando (ej. "sé que esta unidad costó $X").
+        // Si queda vacío, InventoryService NO toca el CostoPromedio - es la opción
+        // más segura, porque asumir $0 siempre distorsiona el promedio hacia abajo.
+        // Es texto (no decimal directo) porque un TextBox vacío no convierte limpio
+        // a decimal? sin esto - lo parseamos nosotros mismos al usarlo en RegistrarAjuste.
+        private string _costoUnitarioTexto = string.Empty;
+        public string CostoUnitarioTexto
+        {
+            get => _costoUnitarioTexto;
+            set { _costoUnitarioTexto = value; OnPropertyChanged(nameof(CostoUnitarioTexto)); }
+        }
+
         private bool _esAjustePositivo = true;   // true = sumar, false = restar
         public bool EsAjustePositivo
         {
@@ -83,10 +96,12 @@ namespace InventarioRepuestos.ViewModels
         // Propiedad "calculada": no tiene su propio campo _guardado, se arma al vuelo
         // a partir de ProductoSeleccionado. Por eso avisamos su cambio manualmente
         // arriba, en el set de ProductoSeleccionado (nadie más la dispara sola).
+        // Ahora también muestra el CostoPromedio actual, para ver en vivo el efecto
+        // de cada ajuste sobre el costo del producto.
         public string StockActualTexto =>
             ProductoSeleccionado is null
                 ? "Selecciona un producto"
-                : $"Stock actual: {ProductoSeleccionado.StockActual}";
+                : $"Stock actual: {ProductoSeleccionado.StockActual} | Costo Promedio: {ProductoSeleccionado.CostoPromedio:C0}";
 
         // ---------------- MÉTODOS ----------------
 
@@ -114,7 +129,14 @@ namespace InventarioRepuestos.ViewModels
 
             try
             {
-                _inventoryService.RegistrarAjuste(ProductoSeleccionado.Id, CantidadAjuste, tipo, usuario, Nota);
+                // Si el usuario escribió algo en CostoUnitarioTexto, lo convertimos
+                // a decimal?; si lo dejó vacío, decimal.TryParse falla y queda en
+                // null - el Service interpreta null como "no toques CostoPromedio".
+                decimal? costo = decimal.TryParse(CostoUnitarioTexto, out var valorParseado)
+                    ? valorParseado
+                    : null;
+
+                _inventoryService.RegistrarAjuste(ProductoSeleccionado.Id, CantidadAjuste, tipo, usuario, Nota, costo);
                 MensajeResultado = "Ajuste registrado correctamente.";
 
                 int idAjustado = ProductoSeleccionado.Id;
@@ -126,11 +148,12 @@ namespace InventarioRepuestos.ViewModels
                 // hasta que el usuario buscara de nuevo a mano.
                 ResultadosBusqueda = new ObservableCollection<Product>(_productService.ObtenerTodos());
 
-                // Volvemos a seleccionar el mismo producto (ya con su stock nuevo),
-                // para que el texto "Stock actual: X" de abajo también quede al día.
+                // Volvemos a seleccionar el mismo producto (ya con su stock y costo
+                // nuevos), para que StockActualTexto de abajo también quede al día.
                 ProductoSeleccionado = ResultadosBusqueda.FirstOrDefault(p => p.Id == idAjustado);
 
                 CantidadAjuste = 0;
+                CostoUnitarioTexto = string.Empty;
                 Nota = string.Empty;
             }
             catch (System.Exception ex)

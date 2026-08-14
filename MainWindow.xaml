@@ -216,8 +216,8 @@
            FontWeight="Bold"
            Foreground="#6B7280"/>
 
-                        <TextBlock x:Name="TxtProductos"
-           Text="0"
+                        <TextBlock Text="{Binding CantidadProductos}"
+           
            FontSize="28"
            FontWeight="Bold"
            Foreground="#111827"
@@ -248,8 +248,8 @@
                                    FontWeight="Bold"
                                    Foreground="#6B7280"/>
 
-                        <TextBlock x:Name="TxtUnidadesStock"
-                                    Text="0"
+                        <TextBlock Text="{Binding UnidadesStock, StringFormat=N0}"
+
                                     FontSize="28"
                                     FontWeight="Bold"
                                    Foreground="#111827"
@@ -280,8 +280,8 @@
                FontWeight="Bold"
                Foreground="#6B7280"/>
 
-                        <TextBlock x:Name="TxtStockBajo"
-               Text="0"
+                        <TextBlock Text="{Binding ProductosStockBajo}"
+              
                FontSize="28"
                FontWeight="Bold"
                Foreground="#B45309"
@@ -318,8 +318,8 @@
                                    FontWeight="Bold"
                                    Foreground="#6B7280"/>
 
-                        <TextBlock x:Name="TxtProveedores"
-                                   Text="0"
+                        <TextBlock Text="{Binding CantidadProveedores}"
+                                   
                                    FontSize="28"
                                    FontWeight="Bold"
                                    Foreground="#111827"
@@ -465,7 +465,7 @@
                     <ScrollViewer Grid.Row="2"
               VerticalScrollBarVisibility="Auto">
 
-                        <ItemsControl x:Name="UltimasOperacionesControl">
+                        <ItemsControl ItemsSource="{Binding UltimasOperaciones}">
 
                             <ItemsControl.ItemTemplate>
 

@@ -9,17 +9,9 @@ namespace InventarioRepuestos
         {
             InitializeComponent();
 
-            var viewModel = new DashboardViewModel();
-
-            TxtStockBajo.Text = viewModel.ProductosStockBajo.ToString();
-
-            TxtProductos.Text = viewModel.CantidadProductos.ToString();
-
-            TxtUnidadesStock.Text = viewModel.UnidadesStock.ToString("N0");
-
-            TxtProveedores.Text = viewModel.CantidadProveedores.ToString();
-
-            UltimasOperacionesControl.ItemsSource = viewModel.UltimasOperaciones;
+            // Mismo patrón que el resto del proyecto: DataContext + Binding,
+            // en vez de asignar cada .Text a mano.
+            DataContext = new DashboardViewModel();
         }
 
         private void BotonCatalogo_Click(object sender, RoutedEventArgs e)

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
@@ -29,6 +30,40 @@ namespace InventarioRepuestos.ViewModels
         {
             get => _numeroFactura;
             set { _numeroFactura = value; OnPropertyChanged(nameof(NumeroFactura)); }
+        }
+
+        // Lista fija de opciones para el ComboBox - no necesita campanita porque
+        // nunca cambia (son los 3 valores del enum FormaPago, siempre los mismos).
+        public List<FormaPago> FormasPagoDisponibles { get; } =
+            Enum.GetValues(typeof(FormaPago)).Cast<FormaPago>().ToList();
+
+        private FormaPago _formaPagoSeleccionada = FormaPago.Efectivo;
+        public FormaPago FormaPagoSeleccionada
+        {
+            get => _formaPagoSeleccionada;
+            set
+            {
+                _formaPagoSeleccionada = value;
+                OnPropertyChanged(nameof(FormaPagoSeleccionada));
+                // EsEfectivo es calculada a partir de esto, hay que avisar su cambio a mano
+                OnPropertyChanged(nameof(EsEfectivo));
+            }
+        }
+
+        // Propiedad calculada: solo mostramos el campo "Total Entregado" en pantalla
+        // cuando la forma de pago es Efectivo (con Transferencia/Tarjeta no aplica,
+        // como viste en las facturas reales - solo el ticket del supermercado en
+        // efectivo mostraba "Total Entregado" y "Cambio").
+        public bool EsEfectivo => FormaPagoSeleccionada == FormaPago.Efectivo;
+
+        // Igual patrón que CostoUnitarioTexto en InventoryAdjustmentViewModel:
+        // texto en vez de decimal directo, porque un TextBox vacío no convierte
+        // limpio a decimal sin esto - lo parseamos nosotros mismos al usarlo.
+        private string _totalEntregadoTexto = string.Empty;
+        public string TotalEntregadoTexto
+        {
+            get => _totalEntregadoTexto;
+            set { _totalEntregadoTexto = value; OnPropertyChanged(nameof(TotalEntregadoTexto)); }
         }
 
         // ---------------- BÚSQUEDA DE PRODUCTO PARA AGREGAR UN ITEM ----------------
@@ -170,10 +205,22 @@ namespace InventarioRepuestos.ViewModels
                 return;
             }
 
+            // El campo de "Total Entregado" solo se toma en cuenta si la forma de
+            // pago es Efectivo - con Transferencia/Tarjeta se ignora, aunque haya
+            // quedado algo escrito ahí de un intento anterior.
+            decimal? totalEntregado = null;
+            if (FormaPagoSeleccionada == FormaPago.Efectivo &&
+                decimal.TryParse(TotalEntregadoTexto, out var valorParseado))
+            {
+                totalEntregado = valorParseado;
+            }
+
             var venta = new Sale
             {
                 NumeroFactura = NumeroFactura,
-                Items = Items.ToList()
+                Items = Items.ToList(),
+                FormaPago = FormaPagoSeleccionada,
+                TotalEntregado = totalEntregado
             };
 
             try
@@ -189,6 +236,8 @@ namespace InventarioRepuestos.ViewModels
                 Items = new ObservableCollection<SaleItem>();
                 OnPropertyChanged(nameof(TotalVenta));
                 NumeroFactura = string.Empty;
+                TotalEntregadoTexto = string.Empty;
+                FormaPagoSeleccionada = FormaPago.Efectivo;
             }
             catch (Exception ex)
             {

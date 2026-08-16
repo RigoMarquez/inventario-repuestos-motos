@@ -283,10 +283,16 @@ namespace InventarioRepuestos.Migrations
                     b.Property<DateTime>("Fecha")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int>("FormaPago")
+                        .HasColumnType("integer");
+
                     b.Property<string>("NumeroFactura")
                         .HasColumnType("text");
 
                     b.Property<decimal>("Total")
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<decimal?>("TotalEntregado")
                         .HasColumnType("decimal(18,4)");
 
                     b.Property<string>("Usuario")

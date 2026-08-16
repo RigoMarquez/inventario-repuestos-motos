@@ -1,7 +1,12 @@
 <Window x:Class="InventarioRepuestos.Views.SaleView"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Registrar Venta" Height="650" Width="700">
+        xmlns:conv="clr-namespace:InventarioRepuestos.Converters"
+        Title="Registrar Venta" Height="700" Width="700">
+
+    <Window.Resources>
+        <conv:BoolToVisibilityConverter x:Key="BoolToVis" />
+    </Window.Resources>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="15">
@@ -15,6 +20,23 @@
 
                 <TextBlock Text="Usuario:" Width="60" VerticalAlignment="Center" Margin="20,0,0,0" />
                 <TextBox x:Name="TxtUsuario" Width="150" Padding="3" />
+            </StackPanel>
+
+            <!-- NUEVO: forma de pago -->
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                <TextBlock Text="Forma de pago:" Width="90" VerticalAlignment="Center" />
+                <ComboBox ItemsSource="{Binding FormasPagoDisponibles}"
+                          SelectedItem="{Binding FormaPagoSeleccionada}"
+                          Width="150" />
+            </StackPanel>
+
+            <!-- NUEVO: total entregado, SOLO visible si la forma de pago es Efectivo
+                 (igual que en la factura del supermercado que revisamos) -->
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,8"
+                        Visibility="{Binding EsEfectivo, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="Recibido:" Width="90" VerticalAlignment="Center" />
+                <TextBox Text="{Binding TotalEntregadoTexto, UpdateSourceTrigger=PropertyChanged}" Width="150" Padding="3" />
+                <TextBlock Text="(para calcular el cambio)" VerticalAlignment="Center" Margin="10,0,0,0" Foreground="Gray" FontStyle="Italic" />
             </StackPanel>
 
             <Separator Margin="0,10,0,15" />
@@ -46,8 +68,6 @@
                 <TextBox Text="{Binding CantidadItem, UpdateSourceTrigger=PropertyChanged}" Width="100" Padding="4" />
 
                 <TextBlock Text="Precio unitario:" Width="100" VerticalAlignment="Center" Margin="20,0,0,0" />
-                <!-- Se llena solo al seleccionar un producto (ver ProductoParaAgregar en el ViewModel),
-                     pero se puede editar aquí mismo si quieres cobrar distinto en esta venta -->
                 <TextBox Text="{Binding PrecioUnitarioItem, UpdateSourceTrigger=PropertyChanged}" Width="100" Padding="4" />
             </StackPanel>
 

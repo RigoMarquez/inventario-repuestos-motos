@@ -1,7 +1,7 @@
 <Window x:Class="InventarioRepuestos.Views.ProductManagementView"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Gestión de Productos" Height="700" Width="750">
+        Title="Gestión de Productos" Height="700" Width="800">
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="15">
@@ -15,14 +15,16 @@
                       Height="200"
                       Margin="0,0,0,15">
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="Sku" Binding="{Binding Sku}" Width="110" />
-                    <DataGridTextColumn Header="Nombre" Binding="{Binding Nombre}" Width="150" />
-                    <DataGridTextColumn Header="Marca" Binding="{Binding Marca}" Width="90" />
-                    <DataGridTextColumn Header="Stock" Binding="{Binding StockActual}" Width="60" />
-                    <DataGridTextColumn Header="Costo" Binding="{Binding CostoPromedio, StringFormat='{}{0:C0}'}" Width="90" />
-                    <DataGridTextColumn Header="Precio" Binding="{Binding PrecioVenta, StringFormat='{}{0:C0}'}" Width="90" />
-                    <DataGridTextColumn Header="Margen" Binding="{Binding Margen, StringFormat='{}{0:P0}'}" Width="70" />
-                    <DataGridCheckBoxColumn Header="Activo" Binding="{Binding Activo}" Width="60" />
+                    <DataGridTextColumn Header="Sku" Binding="{Binding Sku}" Width="100" />
+                    <DataGridTextColumn Header="Nombre" Binding="{Binding Nombre}" Width="140" />
+                    <DataGridTextColumn Header="Marca" Binding="{Binding Marca}" Width="80" />
+                    <!-- NUEVO: columna de categoría, visible en la tabla -->
+                    <DataGridTextColumn Header="Categoría" Binding="{Binding Category.Nombre}" Width="120" />
+                    <DataGridTextColumn Header="Stock" Binding="{Binding StockActual}" Width="55" />
+                    <DataGridTextColumn Header="Costo" Binding="{Binding CostoPromedio, StringFormat='{}{0:C0}'}" Width="85" />
+                    <DataGridTextColumn Header="Precio" Binding="{Binding PrecioVenta, StringFormat='{}{0:C0}'}" Width="85" />
+                    <DataGridTextColumn Header="Margen" Binding="{Binding Margen, StringFormat='{}{0:P0}'}" Width="65" />
+                    <DataGridCheckBoxColumn Header="Activo" Binding="{Binding Activo}" Width="55" />
                 </DataGrid.Columns>
             </DataGrid>
 

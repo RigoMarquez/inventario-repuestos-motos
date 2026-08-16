@@ -1,7 +1,7 @@
 <Window x:Class="InventarioRepuestos.Views.ProductListView"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Catálogo de Productos" Height="450" Width="700">
+        Title="Catálogo de Productos" Height="450" Width="800">
 
     <Grid Margin="15">
         <Grid.RowDefinitions>
@@ -9,15 +9,22 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- Fila 0: caja de búsqueda + botón -->
+        <!-- Fila 0: caja de búsqueda + botón + filtro de categoría -->
         <StackPanel Orientation="Horizontal" Grid.Row="0" Margin="0,0,0,10">
             <!-- UpdateSourceTrigger=PropertyChanged: sin esto, TextoBusqueda solo se
                  actualizaría cuando la caja de texto PIERDE el foco (comportamiento
                  por defecto de WPF). Con esto, se actualiza con cada letra que escribes. -->
             <TextBox Text="{Binding TextoBusqueda, UpdateSourceTrigger=PropertyChanged}"
                      Width="300" Padding="5" />
-
             <Button Content="Buscar" Click="BotonBuscar_Click" Margin="10,0,0,0" Padding="10,5" />
+
+            <!-- NUEVO: filtro por categoría, se aplica automáticamente al elegir -->
+            <TextBlock Text="Categoría:" VerticalAlignment="Center" Margin="20,0,10,0" />
+            <ComboBox ItemsSource="{Binding Categorias}"
+                      DisplayMemberPath="Nombre"
+                      SelectedItem="{Binding CategoriaSeleccionada}"
+                      SelectionChanged="ComboCategoria_SelectionChanged"
+                      Width="150" />
         </StackPanel>
 
         <!-- Fila 1: la lista de resultados, como una tabla con columnas -->
@@ -27,9 +34,11 @@
                   IsReadOnly="True">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Nombre" Binding="{Binding Nombre}" Width="200" />
-                <DataGridTextColumn Header="Marca" Binding="{Binding Marca}" Width="120" />
-                <DataGridTextColumn Header="Precio" Binding="{Binding PrecioVenta, StringFormat='{}{0:C0}'}" Width="120" />
-                <DataGridTextColumn Header="Stock" Binding="{Binding StockActual}" Width="80" />
+                <DataGridTextColumn Header="Marca" Binding="{Binding Marca}" Width="110" />
+                <!-- NUEVO: columna de categoría, visible en la tabla -->
+                <DataGridTextColumn Header="Categoría" Binding="{Binding Category.Nombre}" Width="130" />
+                <DataGridTextColumn Header="Precio" Binding="{Binding PrecioVenta, StringFormat='{}{0:C0}'}" Width="110" />
+                <DataGridTextColumn Header="Stock" Binding="{Binding StockActual}" Width="70" />
             </DataGrid.Columns>
         </DataGrid>
     </Grid>

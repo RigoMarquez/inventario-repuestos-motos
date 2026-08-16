@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Controls;
 using InventarioRepuestos.ViewModels;
 
 namespace InventarioRepuestos.Views
@@ -11,14 +12,23 @@ namespace InventarioRepuestos.Views
         {
             InitializeComponent();
 
-            // Aquí usamos el DbContext y el ProductService que ya vive en App.xaml.cs
+            // Aquí usamos el DbContext y los Services que ya vive en App.xaml.cs
             var productService = new InventarioRepuestos.Services.ProductService(App.DbContext);
-            _viewModel = new ProductListViewModel(productService);
+            var categoryService = new InventarioRepuestos.Services.CategoryService(App.DbContext);
+
+            _viewModel = new ProductListViewModel(productService, categoryService);
 
             DataContext = _viewModel;
         }
 
         private void BotonBuscar_Click(object sender, RoutedEventArgs e)
+        {
+            _viewModel.Buscar();
+        }
+
+        // NUEVO: cuando el usuario elige una categoría distinta en el ComboBox,
+        // volvemos a buscar automáticamente (sin necesitar un botón aparte).
+        private void ComboCategoria_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             _viewModel.Buscar();
         }

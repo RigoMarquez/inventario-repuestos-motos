@@ -1,5 +1,6 @@
 ﻿using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Linq;
 using InventarioRepuestos.Models;
 using InventarioRepuestos.Services;
 
@@ -8,10 +9,15 @@ namespace InventarioRepuestos.ViewModels
     public class ProductListViewModel : INotifyPropertyChanged
     {
         private readonly ProductService _productService;
+        private readonly CategoryService _categoryService;
 
-        public ProductListViewModel(ProductService productService)
+        public ProductListViewModel(ProductService productService, CategoryService categoryService)
         {
             _productService = productService;
+            _categoryService = categoryService;
+
+            // Cargamos las categorías disponibles, para el ComboBox de filtro
+            Categorias = new ObservableCollection<Category>(_categoryService.ObtenerTodos());
 
             // Al abrir la pantalla, mostramos el catálogo completo de una vez
             // (sin esperar a que el usuario escriba algo primero)
@@ -28,6 +34,23 @@ namespace InventarioRepuestos.ViewModels
             {
                 _textoBusqueda = value;
                 OnPropertyChanged(nameof(TextoBusqueda));
+            }
+        }
+
+        // Lista de categorías para el ComboBox de filtro - no necesita campanita
+        // propia porque se carga una sola vez al abrir y no vuelve a cambiar.
+        public ObservableCollection<Category> Categorias { get; }
+
+        // La categoría que el usuario eligió en el ComboBox para filtrar.
+        // Si es null, significa "todas las categorías" (sin filtrar por esto).
+        private Category? _categoriaSeleccionada;
+        public Category? CategoriaSeleccionada
+        {
+            get => _categoriaSeleccionada;
+            set
+            {
+                _categoriaSeleccionada = value;
+                OnPropertyChanged(nameof(CategoriaSeleccionada));
             }
         }
 
@@ -48,18 +71,26 @@ namespace InventarioRepuestos.ViewModels
 
         // ---------------- MÉTODOS ----------------
 
-        // Se llamaría cuando el usuario le da clic al botón "Buscar"
-        // (la conexión botón -> este método se hace en el code-behind de la View,
-        // como vimos con BotonCumplirAnios_Click)
+        // Se llamaría cuando el usuario le da clic al botón "Buscar", o cuando
+        // cambia la categoría seleccionada en el ComboBox (la conexión se hace
+        // en el code-behind de la View, como vimos con BotonCumplirAnios_Click).
+        //
+        // Combina los dos filtros: si hay texto escrito, filtra por nombre;
+        // si además hay una categoría elegida, filtra también por eso encima.
         public void Buscar()
         {
-            var encontrados = _productService.BuscarPorNombre(TextoBusqueda);
+            var encontrados = string.IsNullOrWhiteSpace(TextoBusqueda)
+                ? _productService.ObtenerTodos()
+                : _productService.BuscarPorNombre(TextoBusqueda);
+
+            if (CategoriaSeleccionada is not null)
+                encontrados = encontrados.Where(p => p.CategoryId == CategoriaSeleccionada.Id).ToList();
+
             Resultados = new ObservableCollection<Product>(encontrados);
         }
 
         // ---------------- INotifyPropertyChanged - la "campanita" ----------------
         public event PropertyChangedEventHandler? PropertyChanged;
-
         protected void OnPropertyChanged(string nombrePropiedad)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nombrePropiedad));

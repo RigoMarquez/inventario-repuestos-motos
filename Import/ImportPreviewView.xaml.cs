@@ -20,12 +20,15 @@ namespace InventarioRepuestos.Import
             _supplierService = new InventarioRepuestos.Services.SupplierService(App.DbContext);
             _categoryService = new InventarioRepuestos.Services.CategoryService(App.DbContext);
             var purchaseOrderService = new InventarioRepuestos.Services.PurchaseOrderService(App.DbContext);
+            // NUEVO: necesario para buscar/crear MotorcycleModel y asignar compatibilidades
+            var motorcycleModelService = new InventarioRepuestos.Services.MotorcycleModelService(App.DbContext);
 
             // La API key sale del appsettings.json, igual que el connection string
             string geminiApiKey = App.Configuracion["GeminiApiKey"]!;
             var aiImportService = new PurchaseOrderAiImportService(geminiApiKey);
 
-            _viewModel = new ImportPreviewViewModel(_productService, _supplierService, purchaseOrderService, aiImportService);
+            _viewModel = new ImportPreviewViewModel(
+                _productService, _supplierService, purchaseOrderService, aiImportService, motorcycleModelService);
 
             DataContext = _viewModel;
         }
@@ -100,6 +103,29 @@ namespace InventarioRepuestos.Import
                 _viewModel.TodosLosProductos.Add(dialogo.ProductoCreado);
                 _viewModel.ActualizarResumen();
             }
+        }
+
+        // NUEVO: abre el diálogo de compatibilidad para esta línea específica.
+        // Le pasamos DIRECTAMENTE la lista de la línea (ModelosCompatiblesPropuestos),
+        // así que cualquier cambio que el usuario haga adentro ya queda aplicado
+        // sin necesitar "recibir" nada de vuelta al cerrar el diálogo.
+        private void BotonCompatibilidad_Click(object sender, RoutedEventArgs e)
+        {
+            var boton = (Button)sender;
+            var linea = (LineaPreview)boton.DataContext;
+
+            var dialogo = new EditarCompatibilidadView(linea.ModelosCompatiblesPropuestos, linea.Datos.Descripcion)
+            {
+                Owner = this
+            };
+
+            dialogo.ShowDialog();
+
+            // Como el diálogo modificó la MISMA colección, el texto del botón
+            // ("Compatibilidad (3)") no se refresca solo porque TextoCompatibilidad
+            // es una propiedad calculada de LineaPreview, no de la colección en sí.
+            // Forzamos el refresco manualmente aquí.
+            linea.ModelosCompatiblesPropuestos = linea.ModelosCompatiblesPropuestos;
         }
     }
 }

@@ -1,0 +1,44 @@
+<Window x:Class="InventarioRepuestos.Import.EditarCompatibilidadView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Editar Compatibilidad" Height="480" Width="450"
+        WindowStartupLocation="CenterOwner">
+
+    <StackPanel Margin="20">
+
+        <TextBlock Text="Modelos compatibles sugeridos por la IA" FontWeight="Bold" Margin="0,0,0,3" />
+        <TextBlock Text="{Binding DescripcionProducto}" Foreground="Gray" FontStyle="Italic"
+                   TextWrapping="Wrap" Margin="0,0,0,15" />
+
+        <!-- Editable: tanto las sugerencias de la IA como las que el usuario
+             agregue a mano se pueden corregir directamente en esta tabla -->
+        <DataGrid ItemsSource="{Binding Modelos}"
+                  AutoGenerateColumns="False"
+                  Height="200"
+                  Margin="0,0,0,15">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Marca" Binding="{Binding Marca}" Width="150" />
+                <DataGridTextColumn Header="Modelo" Binding="{Binding Modelo}" Width="150" />
+                <DataGridTemplateColumn Header="Quitar" Width="70">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Button Content="Quitar" Click="BotonQuitar_Click" Padding="5,2" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <TextBlock Text="Agregar uno nuevo (si sabes de otro modelo compatible que la IA no detectó):"
+                   FontSize="12" Foreground="Gray" Margin="0,0,0,5" TextWrapping="Wrap" />
+
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
+            <TextBox Text="{Binding NuevaMarca, UpdateSourceTrigger=PropertyChanged}" Width="150" Padding="4" Margin="0,0,10,0" />
+            <TextBox Text="{Binding NuevoModelo, UpdateSourceTrigger=PropertyChanged}" Width="150" Padding="4" Margin="0,0,10,0" />
+            <Button Content="Agregar" Click="BotonAgregar_Click" Padding="10,4" />
+        </StackPanel>
+
+        <Button Content="Cerrar" Click="BotonCerrar_Click" Padding="12,6" HorizontalAlignment="Left" />
+
+    </StackPanel>
+</Window>

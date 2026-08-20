@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using InventarioRepuestos.Models;
 
@@ -7,7 +8,40 @@ namespace InventarioRepuestos.Import
     // intentar traducirla a un producto real usando SupplierService.BuscarPorReferencia.
     public class LineaPreview : INotifyPropertyChanged
     {
-        public LineaImportada Datos { get; set; } = new();
+        private LineaImportada _datos = new();
+        public LineaImportada Datos
+        {
+            get => _datos;
+            set
+            {
+                _datos = value;
+                // Cada vez que se asignan los Datos (viene de ImportarAsync),
+                // copiamos las sugerencias de la IA a una lista EDITABLE aparte.
+                // No usamos Datos.ModelosSugeridos directamente en pantalla,
+                // porque el usuario debe poder agregar/quitar sin alterar el
+                // dato "crudo" original que vino de Gemini.
+                ModelosCompatiblesPropuestos = new ObservableCollection<ModeloSugerido>(_datos.ModelosSugeridos);
+            }
+        }
+
+        // NUEVO: la lista editable de modelos compatibles para este producto.
+        // Empieza con lo que la IA sugirió (puede venir vacía si no detectó
+        // nada), y el usuario la puede modificar libremente en el diálogo de
+        // "Editar compatibilidad" antes de confirmar la importación.
+        private ObservableCollection<ModeloSugerido> _modelosCompatiblesPropuestos = new();
+        public ObservableCollection<ModeloSugerido> ModelosCompatiblesPropuestos
+        {
+            get => _modelosCompatiblesPropuestos;
+            set
+            {
+                _modelosCompatiblesPropuestos = value;
+                OnPropertyChanged(nameof(ModelosCompatiblesPropuestos));
+                OnPropertyChanged(nameof(TextoCompatibilidad));
+            }
+        }
+
+        // Texto corto para mostrar en el botón de la tabla, ej. "Compatibilidad (3)"
+        public string TextoCompatibilidad => $"Compatibilidad ({ModelosCompatiblesPropuestos.Count})";
 
         // Si SupplierService.BuscarPorReferencia SÍ encontró el producto,
         // queda aquí automáticamente.

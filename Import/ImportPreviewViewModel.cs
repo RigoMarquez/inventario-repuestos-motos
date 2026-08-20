@@ -14,17 +14,21 @@ namespace InventarioRepuestos.Import
         private readonly SupplierService _supplierService;
         private readonly PurchaseOrderService _purchaseOrderService;
         private readonly PurchaseOrderAiImportService _aiImportService;
+        // NUEVO: para buscar/crear MotorcycleModel y asignar compatibilidades
+        private readonly MotorcycleModelService _motorcycleModelService;
 
         public ImportPreviewViewModel(
             ProductService productService,
             SupplierService supplierService,
             PurchaseOrderService purchaseOrderService,
-            PurchaseOrderAiImportService aiImportService)
+            PurchaseOrderAiImportService aiImportService,
+            MotorcycleModelService motorcycleModelService)
         {
             _productService = productService;
             _supplierService = supplierService;
             _purchaseOrderService = purchaseOrderService;
             _aiImportService = aiImportService;
+            _motorcycleModelService = motorcycleModelService;
 
             Proveedores = new ObservableCollection<Supplier>(_supplierService.ObtenerTodos());
             TodosLosProductos = new ObservableCollection<Product>(_productService.ObtenerTodos());
@@ -146,6 +150,9 @@ namespace InventarioRepuestos.Import
                     var referencia = _supplierService.BuscarPorReferencia(
                         ProveedorSeleccionado.Id, lineaLeida.ReferenciaProveedor);
 
+                    // Asignar Datos dispara automáticamente el llenado de
+                    // ModelosCompatiblesPropuestos, a partir de lo que sugirió la IA
+                    // (ver el setter de Datos en LineaPreview.cs).
                     lineasTraducidas.Add(new LineaPreview
                     {
                         Datos = lineaLeida,
@@ -176,6 +183,8 @@ namespace InventarioRepuestos.Import
 
         // El paso final: arma el PurchaseOrder real y lo entrega al Service que
         // ya construimos hace semanas - el mismo que usa la pantalla manual.
+        // AGREGADO: después de registrar la compra, también procesa las
+        // compatibilidades sugeridas/confirmadas de cada línea.
         public void ConfirmarImportacion(string usuario)
         {
             if (ProveedorSeleccionado is null || !Lineas.Any())
@@ -214,7 +223,26 @@ namespace InventarioRepuestos.Import
             try
             {
                 _purchaseOrderService.RegistrarCompra(orden, usuario);
-                MensajeResultado = $"¡Compra importada correctamente! {orden.Items.Count} producto(s) actualizados.";
+
+                // NUEVO: por cada línea, aplicar las compatibilidades que hayan
+                // quedado en ModelosCompatiblesPropuestos (sugeridas por la IA,
+                // y/o ajustadas a mano por el usuario en el diálogo de edición).
+                int compatibilidadesAplicadas = 0;
+                foreach (var linea in Lineas)
+                {
+                    foreach (var modeloSugerido in linea.ModelosCompatiblesPropuestos)
+                    {
+                        if (string.IsNullOrWhiteSpace(modeloSugerido.Marca) || string.IsNullOrWhiteSpace(modeloSugerido.Modelo))
+                            continue;   // entradas vacías o incompletas se ignoran, sin dar error
+
+                        var modeloReal = BuscarOCrearModelo(modeloSugerido.Marca, modeloSugerido.Modelo);
+                        _motorcycleModelService.AgregarCompatibilidad(linea.ProductoFinal!.Id, modeloReal.Id);
+                        compatibilidadesAplicadas++;
+                    }
+                }
+
+                MensajeResultado = $"¡Compra importada correctamente! {orden.Items.Count} producto(s) actualizados, " +
+                                    $"{compatibilidadesAplicadas} compatibilidad(es) asignada(s).";
                 Lineas = new ObservableCollection<LineaPreview>();
             }
             catch (Exception ex)
@@ -222,6 +250,25 @@ namespace InventarioRepuestos.Import
                 string detalle = ex.InnerException?.Message ?? "(sin detalle adicional)";
                 MensajeResultado = $"Error al confirmar: {ex.Message}\nDetalle: {detalle}";
             }
+        }
+
+        // Busca si ya existe un MotorcycleModel con esta Marca+Modelo (sin distinguir
+        // mayúsculas/minúsculas, misma razón que ya vimos en otros Services con Postgres).
+        // Si no existe, lo crea - a diferencia de crear un Product (que necesita precio,
+        // categoría, etc.), un MotorcycleModel solo necesita Marca/Modelo, así que es
+        // seguro crearlo automáticamente sin pedirle más datos al usuario.
+        private MotorcycleModel BuscarOCrearModelo(string marca, string modelo)
+        {
+            var existente = _motorcycleModelService.ObtenerTodos()
+                .FirstOrDefault(m => string.Equals(m.Marca, marca, StringComparison.OrdinalIgnoreCase)
+                                   && string.Equals(m.Modelo, modelo, StringComparison.OrdinalIgnoreCase));
+
+            if (existente is not null)
+                return existente;
+
+            var nuevo = new MotorcycleModel { Marca = marca, Modelo = modelo };
+            _motorcycleModelService.Agregar(nuevo);
+            return nuevo;
         }
 
         // ---------------- INotifyPropertyChanged ----------------

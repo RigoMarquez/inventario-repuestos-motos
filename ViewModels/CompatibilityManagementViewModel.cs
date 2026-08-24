@@ -16,6 +16,11 @@ namespace InventarioRepuestos.ViewModels
             _motorcycleModelService = motorcycleModelService;
 
             TodosLosModelos = new ObservableCollection<MotorcycleModel>(_motorcycleModelService.ObtenerTodos());
+
+            // Al abrir la pantalla, mostramos el catálogo completo de una vez
+            // (sin esperar a que el usuario escriba algo primero)
+            ResultadosBusquedaProducto = new ObservableCollection<Product>(_productService.ObtenerTodos());
+
         }
 
         // ---------------- BÚSQUEDA DE PRODUCTO ----------------

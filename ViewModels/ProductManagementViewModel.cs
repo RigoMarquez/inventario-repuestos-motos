@@ -215,6 +215,31 @@ namespace InventarioRepuestos.ViewModels
             MensajeResultado = string.Empty;
         }
 
+        // ---------------- CAMPO DE BÚSQUEDA ----------------
+
+        private string _textoBusqueda = string.Empty;
+        public string TextoBusqueda
+        {
+            get => _textoBusqueda;
+            set { _textoBusqueda = value; OnPropertyChanged(nameof(TextoBusqueda)); }
+        }
+
+        // ---------------- MÉTODO DE BÚSQUEDA ----------------
+
+        public void Buscar()
+        {
+            var encontrados = string.IsNullOrWhiteSpace(TextoBusqueda)
+                ? _productService.ObtenerTodos()
+                : _productService.BuscarPorNombre(TextoBusqueda); // O tu método que busca por nombre o SKU
+
+            // Actualizamos la colección observable con los resultados
+            Productos = new ObservableCollection<Product>(encontrados);
+
+            // Opcional: limpiar la selección actual al filtrar
+            ProductoSeleccionado = null;
+        }
+
+
         // ---------------- INotifyPropertyChanged ----------------
         public event PropertyChangedEventHandler? PropertyChanged;
 

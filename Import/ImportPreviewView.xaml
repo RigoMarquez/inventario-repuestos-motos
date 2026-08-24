@@ -65,7 +65,11 @@
                       Margin="0,0,0,15">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="Referencia" Binding="{Binding Datos.ReferenciaProveedor}" Width="90" IsReadOnly="True" />
-                    <DataGridTextColumn Header="Descripción" Binding="{Binding Datos.Descripcion}" Width="200" IsReadOnly="True" />
+                    <DataGridTextColumn Header="Descripción" Binding="{Binding Datos.Descripcion}" Width="200">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource CeldaConWrap}" />
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
                     <DataGridTextColumn Header="Cant." Binding="{Binding Datos.Cantidad}" Width="55" IsReadOnly="True" />
                     <DataGridTextColumn Header="Total" Binding="{Binding Datos.ValorTotal, StringFormat='{}{0:C0}'}" Width="85" IsReadOnly="True" />
                     <DataGridTextColumn Header="Estado" Binding="{Binding Estado}" Width="120" IsReadOnly="True" />

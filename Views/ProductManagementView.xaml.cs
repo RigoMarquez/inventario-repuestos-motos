@@ -28,5 +28,10 @@ namespace InventarioRepuestos.Views
         {
             _viewModel.NuevoProducto();
         }
+
+        private void BotonBuscar_Click(object sender, RoutedEventArgs e)
+        {
+            _viewModel.Buscar();
+        }
     }
 }

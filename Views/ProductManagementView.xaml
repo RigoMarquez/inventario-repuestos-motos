@@ -6,7 +6,26 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="15">
 
-            <TextBlock Text="Productos" FontSize="16" FontWeight="Bold" Margin="0,0,0,10" />
+            <TextBlock Text="Productos"
+           FontSize="16"
+           FontWeight="Bold"
+           Margin="0,0,0,10" />
+
+            <StackPanel Orientation="Horizontal"
+            Margin="0,0,0,10">
+
+                <TextBox x:Name="TxtBuscarProducto"
+                Text="{Binding TextoBusqueda, UpdateSourceTrigger=PropertyChanged}"
+             Width="300"
+             Padding="4"
+             ToolTip="Buscar por nombre o SKU"/>
+
+                <Button Content="Buscar"
+            Click="BotonBuscar_Click"
+            Margin="10,0,0,0"
+            Padding="10,5" />
+
+            </StackPanel>
 
             <DataGrid ItemsSource="{Binding Productos}"
                       SelectedItem="{Binding ProductoSeleccionado}"
@@ -16,7 +35,11 @@
                       Margin="0,0,0,15">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="Sku" Binding="{Binding Sku}" Width="100" />
-                    <DataGridTextColumn Header="Nombre" Binding="{Binding Nombre}" Width="140" />
+                    <DataGridTextColumn Header="Nombre" Binding="{Binding Nombre}" Width="200">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource CeldaConWrap}" />
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
                     <DataGridTextColumn Header="Marca" Binding="{Binding Marca}" Width="80" />
                     <!-- NUEVO: columna de categoría, visible en la tabla -->
                     <DataGridTextColumn Header="Categoría" Binding="{Binding Category.Nombre}" Width="120" />

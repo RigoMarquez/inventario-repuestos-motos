@@ -29,7 +29,11 @@
                   SelectionMode="Single"
                   Margin="0,0,0,10">
             <DataGrid.Columns>
-                <DataGridTextColumn Header="Nombre" Binding="{Binding Nombre}" Width="200" />
+                <DataGridTextColumn Header="Nombre" Binding="{Binding Nombre}" Width="200">
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource CeldaConWrap}" />
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
                 <DataGridTextColumn Header="Marca" Binding="{Binding Marca}" Width="120" />
                 <DataGridTextColumn Header="Stock" Binding="{Binding StockActual}" Width="80" />
             </DataGrid.Columns>

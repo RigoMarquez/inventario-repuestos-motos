@@ -81,7 +81,11 @@
                       Height="120"
                       Margin="0,0,0,10">
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="Nombre" Binding="{Binding Nombre}" Width="200" />
+                    <DataGridTextColumn Header="Nombre" Binding="{Binding Nombre}" Width="200">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource CeldaConWrap}" />
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
                     <DataGridTextColumn Header="Marca" Binding="{Binding Marca}" Width="120" />
                 </DataGrid.Columns>
             </DataGrid>
@@ -127,7 +131,11 @@
                       Height="150"
                       Margin="0,0,0,15">
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="Producto" Binding="{Binding Product.Nombre}" Width="200" />
+                    <DataGridTextColumn Header="Nombre" Binding="{Binding Product.Nombre}" Width="180">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource CeldaConWrap}" />
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
                     <DataGridTextColumn Header="Cantidad" Binding="{Binding Cantidad}" Width="80" />
                     <DataGridTextColumn Header="Total Factura" Binding="{Binding TotalFactura, StringFormat='{}{0:C0}'}" Width="120" />
                     <DataGridTemplateColumn Header="Quitar" Width="80">

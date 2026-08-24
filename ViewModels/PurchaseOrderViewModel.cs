@@ -21,6 +21,11 @@ namespace InventarioRepuestos.ViewModels
 
             Proveedores = new ObservableCollection<Supplier>(_supplierService.ObtenerTodos());
             Fecha = DateTime.UtcNow;   // recuerda: Postgres exige UTC, igual que en InventoryMovement
+
+            // Al abrir la pantalla, mostramos el catálogo completo de una vez
+            // (sin esperar a que el usuario escriba algo primero)
+            ResultadosBusquedaProducto = new ObservableCollection<Product>(_productService.ObtenerTodos());
+
         }
 
         // ---------------- CABECERA DEL PEDIDO ----------------

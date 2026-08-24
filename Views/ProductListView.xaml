@@ -33,7 +33,11 @@
                   AutoGenerateColumns="False"
                   IsReadOnly="True">
             <DataGrid.Columns>
-                <DataGridTextColumn Header="Nombre" Binding="{Binding Nombre}" Width="200" />
+                <DataGridTextColumn Header="Nombre" Binding="{Binding Nombre}" Width="200">
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource CeldaConWrap}" />
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
                 <DataGridTextColumn Header="Marca" Binding="{Binding Marca}" Width="110" />
                 <!-- NUEVO: columna de categoría, visible en la tabla -->
                 <DataGridTextColumn Header="Categoría" Binding="{Binding Category.Nombre}" Width="130" />

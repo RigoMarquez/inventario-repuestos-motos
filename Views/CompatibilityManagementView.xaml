@@ -21,7 +21,11 @@
                       Height="120"
                       Margin="0,0,0,15">
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="Nombre" Binding="{Binding Nombre}" Width="200" />
+                    <DataGridTextColumn Header="Nombre" Binding="{Binding Nombre}" Width="200">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource CeldaConWrap}" />
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
                     <DataGridTextColumn Header="Marca" Binding="{Binding Marca}" Width="120" />
                 </DataGrid.Columns>
             </DataGrid>
@@ -38,8 +42,16 @@
                       Height="120"
                       Margin="0,0,0,10">
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="Marca Moto" Binding="{Binding MotorcycleModel.Marca}" Width="150" />
-                    <DataGridTextColumn Header="Modelo" Binding="{Binding MotorcycleModel.Modelo}" Width="150" />
+                    <DataGridTextColumn Header="Marca Moto" Binding="{Binding MotorcycleModel.Marca}" Width="150">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource CeldaConWrap}" />
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                    <DataGridTextColumn Header="Modelo" Binding="{Binding MotorcycleModel.Modelo}" Width="150">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource CeldaConWrap}" />
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
                     <DataGridTemplateColumn Header="Quitar" Width="80">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>

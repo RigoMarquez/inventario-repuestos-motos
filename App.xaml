@@ -67,6 +67,14 @@
             </Style.Triggers>
         </Style>
 
+        <!-- Estilo compartido para que el texto de una celda de DataGrid haga
+         salto de línea en vez de cortarse - se usa en TODAS las tablas de
+         productos del proyecto (Catálogo, Compras, Ventas, etc.), definido
+         una sola vez aquí para no repetirlo en cada archivo. -->
+        <Style x:Key="CeldaConWrap" TargetType="TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+
     </Application.Resources>
 
 </Application>

@@ -101,6 +101,16 @@ namespace InventarioRepuestos.ViewModels
             ResultadosBusquedaProducto = new ObservableCollection<Product>(encontrados);
         }
 
+        // NUEVO: se usa cuando esta pantalla se abre desde el botón de
+        // Compatibilidad del Catálogo, en vez de arrancar vacía como siempre.
+        // Solo asigna ProductoSeleccionado - su propio setter ya se encarga
+        // de disparar CargarCompatibilidadesActuales() automáticamente,
+        // así que no hace falta repetir esa lógica aquí.
+        public void SeleccionarProducto(Product producto)
+        {
+            ProductoSeleccionado = producto;
+        }
+
         private void CargarCompatibilidadesActuales()
         {
             if (ProductoSeleccionado is null)

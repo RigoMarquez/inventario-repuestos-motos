@@ -60,6 +60,14 @@ namespace InventarioRepuestos.Services
             // Guardar la venta y los cambios en el stock
             _context.Sales.Add(venta);
             _context.SaveChanges();
+
+            // El NumeroFactura se genera AQUÍ, no antes - porque venta.Id solo
+            // existe DESPUÉS de que SaveChanges() lo asigne (antes de guardar,
+            // Id vale 0 para cualquier registro nuevo). Es automático, único
+            // (viene del Id autogenerado por Postgres) y secuencial - ya no
+            // depende de que el usuario escriba nada a mano.
+            venta.NumeroFactura = $"V-{venta.Id:D6}";   // ej: "V-000001", "V-000002"...
+            _context.SaveChanges();   // segundo guardado, ahora con el número ya puesto
         }
 
         // ---------------- MÉTODOS AUXILIARES ----------------

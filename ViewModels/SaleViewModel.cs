@@ -25,11 +25,15 @@ namespace InventarioRepuestos.ViewModels
 
         // ---------------- CABECERA DE LA VENTA ----------------
 
+        // NumeroFactura ya NO se escribe a mano - SaleService lo genera
+        // automáticamente después de guardar (basado en el Id único de la venta).
+        // Dejamos la propiedad como "solo lectura" desde afuera, para poder
+        // mostrarla en el recibo, pero nadie más la asigna directamente.
         private string _numeroFactura = string.Empty;
         public string NumeroFactura
         {
             get => _numeroFactura;
-            set { _numeroFactura = value; OnPropertyChanged(nameof(NumeroFactura)); }
+            private set { _numeroFactura = value; OnPropertyChanged(nameof(NumeroFactura)); }
         }
 
         // Lista fija de opciones para el ComboBox - no necesita campanita porque
@@ -217,7 +221,6 @@ namespace InventarioRepuestos.ViewModels
 
             var venta = new Sale
             {
-                NumeroFactura = NumeroFactura,
                 Items = Items.ToList(),
                 FormaPago = FormaPagoSeleccionada,
                 TotalEntregado = totalEntregado
@@ -226,7 +229,7 @@ namespace InventarioRepuestos.ViewModels
             try
             {
                 _saleService.RegistrarVenta(venta, usuario);
-                MensajeResultado = $"Venta registrada correctamente. Total: {venta.Total:C0}";
+                MensajeResultado = $"Venta registrada correctamente. N° {venta.NumeroFactura}. Total: {venta.Total:C0}";
                 EsError = false;
 
                 // Guardamos la referencia ANTES de vaciar Items - el code-behind
@@ -235,7 +238,6 @@ namespace InventarioRepuestos.ViewModels
 
                 Items = new ObservableCollection<SaleItem>();
                 OnPropertyChanged(nameof(TotalVenta));
-                NumeroFactura = string.Empty;
                 TotalEntregadoTexto = string.Empty;
                 FormaPagoSeleccionada = FormaPago.Efectivo;
             }

@@ -15,8 +15,11 @@
             <TextBlock Text="Nueva venta" FontSize="16" FontWeight="Bold" Margin="0,0,0,10" />
 
             <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                <TextBlock Text="N&#176; Factura:" Width="90" VerticalAlignment="Center" />
-                <TextBox Text="{Binding NumeroFactura, UpdateSourceTrigger=PropertyChanged}" Width="150" Padding="3" />
+                <!-- Ya no es un campo para escribir: el número se genera solo
+                     al confirmar la venta (ver SaleService.RegistrarVenta).
+                     Antes de confirmar, este texto queda vacío. -->
+                <TextBlock Text="N° Factura:" Width="90" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding NumeroFactura}" Width="150" VerticalAlignment="Center" FontStyle="Italic" Foreground="Gray" />
 
                 <TextBlock Text="Usuario:" Width="60" VerticalAlignment="Center" Margin="20,0,0,0" />
                 <TextBox x:Name="TxtUsuario" Width="150" Padding="3" />

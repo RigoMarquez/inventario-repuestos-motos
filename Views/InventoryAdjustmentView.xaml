@@ -1,7 +1,11 @@
 <Window x:Class="InventarioRepuestos.Views.InventoryAdjustmentView"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:conv="clr-namespace:InventarioRepuestos.Converters"
         Title="Ajuste Manual de Inventario" Height="580" Width="650">
+    <Window.Resources>
+        <conv:BoolToVisibilityConverter x:Key="BoolToVis" />
+    </Window.Resources>
     <Grid Margin="15">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -9,18 +13,15 @@
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
-
         <StackPanel Orientation="Horizontal" Grid.Row="0" Margin="0,0,0,10">
             <TextBlock Text="Usuario:" VerticalAlignment="Center" Width="70" />
             <TextBox x:Name="TxtUsuario" Width="200" Padding="4" />
         </StackPanel>
-
         <StackPanel Orientation="Horizontal" Grid.Row="1" Margin="0,0,0,10">
             <TextBox Text="{Binding TextoBusqueda, UpdateSourceTrigger=PropertyChanged}"
                      Width="300" Padding="5" />
             <Button Content="Buscar" Click="BotonBuscar_Click" Margin="10,0,0,0" Padding="10,5" />
         </StackPanel>
-
         <DataGrid Grid.Row="2"
                   ItemsSource="{Binding ResultadosBusqueda}"
                   SelectedItem="{Binding ProductoSeleccionado}"
@@ -38,34 +39,32 @@
                 <DataGridTextColumn Header="Stock" Binding="{Binding StockActual}" Width="80" />
             </DataGrid.Columns>
         </DataGrid>
-
         <StackPanel Grid.Row="3">
             <TextBlock Text="{Binding StockActualTexto}" FontWeight="Bold" Margin="0,0,0,10" />
-
             <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                 <RadioButton x:Name="RadioSumar" Content="Sumar (+)" Checked="RadioSumar_Checked" GroupName="TipoAjuste" IsChecked="True" Margin="0,0,20,0" />
                 <RadioButton x:Name="RadioRestar" Content="Restar (-)" Checked="RadioRestar_Checked" GroupName="TipoAjuste" />
             </StackPanel>
-
             <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                 <TextBlock Text="Cantidad:" VerticalAlignment="Center" Width="70" />
                 <TextBox Text="{Binding CantidadAjuste, UpdateSourceTrigger=PropertyChanged}" Width="100" Padding="4" />
             </StackPanel>
-
-            <!-- NUEVO: campo de costo opcional -->
-            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+            <!-- El costo solo tiene sentido cuando SUMAS (unidades que entran con
+                 un costo real). Al RESTAR, InventoryService ignora este valor de
+                 todas formas (no hay ningún costo que "promediar" al quitar stock),
+                 así que ocultamos el campo para no confundir - mismo patrón del
+                 Converter que ya usamos en SaleView con "Recibido". -->
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,10"
+                        Visibility="{Binding EsAjustePositivo, Converter={StaticResource BoolToVis}}">
                 <TextBlock Text="Costo (opcional):" VerticalAlignment="Center" Width="110" />
                 <TextBox Text="{Binding CostoUnitarioTexto, UpdateSourceTrigger=PropertyChanged}" Width="100" Padding="4" />
                 <TextBlock Text="Solo si sabes a cuánto costó" VerticalAlignment="Center" Margin="10,0,0,0" Foreground="Gray" FontStyle="Italic" />
             </StackPanel>
-
             <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                 <TextBlock Text="Nota:" VerticalAlignment="Center" Width="70" />
                 <TextBox Text="{Binding Nota, UpdateSourceTrigger=PropertyChanged}" Width="300" Padding="4" />
             </StackPanel>
-
             <Button Content="Registrar Ajuste" Click="BotonRegistrarAjuste_Click" Padding="10,5" HorizontalAlignment="Left" />
-
             <TextBlock Text="{Binding MensajeResultado}" Margin="0,10,0,0" Foreground="DarkGreen" TextWrapping="Wrap" />
         </StackPanel>
     </Grid>

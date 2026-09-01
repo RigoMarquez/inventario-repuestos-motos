@@ -40,8 +40,14 @@ namespace InventarioRepuestos.Services
 
         public List<Product> ObtenerTodos()
         {
+            // NUEVO: Include(p => p.Compatibilidades) - sin esto, la propiedad
+            // calculada Product.TextoCompatibilidad siempre mostraría "Sin
+            // compatibilidad" en el Catálogo, aunque el producto SÍ tenga
+            // modelos asignados en la base de datos (porque la lista llegaría
+            // vacía por defecto, no cargada).
             return _context.Products
                 .Include(p => p.Category)
+                .Include(p => p.Compatibilidades)
                 .Where(p => p.Activo)     // por defecto, solo los activos
                 .ToList();
         }
@@ -75,6 +81,7 @@ namespace InventarioRepuestos.Services
 
             return _context.Products
                 .Include(p => p.Category)
+                .Include(p => p.Compatibilidades)   // NUEVO: misma razón que en ObtenerTodos()
                 .Where(p => p.Activo && p.Nombre.ToLower().Contains(textoBusqueda))
                 .ToList();
         }

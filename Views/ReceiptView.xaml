@@ -80,8 +80,12 @@
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <!-- NUEVO: código (Sku) del producto, como en las facturas 2 y 3 -->
-                            <TextBlock Grid.Column="0" Text="{Binding Product.Sku}" FontSize="11" />
+                            <!-- NUEVO: código (Sku) del producto, como en las facturas 2 y 3.
+                                 Margin a la derecha para que siempre quede separado del nombre,
+                                 y TextTrimming por si el código es más largo que el espacio
+                                 disponible (lo corta con "..." en vez de invadir la columna vecina) -->
+                            <TextBlock Grid.Column="0" Text="{Binding Product.Sku}" FontSize="11"
+                                       Margin="0,0,8,0" TextTrimming="CharacterEllipsis" />
                             <TextBlock Grid.Column="1" Text="{Binding Product.Nombre}" TextWrapping="Wrap" FontSize="11" />
                             <TextBlock Grid.Column="2" Text="{Binding Cantidad, StringFormat=' x{0} '}" Margin="5,0" FontSize="11" />
                             <!-- Total de la línea (Cantidad x PrecioUnitario), usando la

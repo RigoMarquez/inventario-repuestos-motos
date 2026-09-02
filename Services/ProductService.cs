@@ -134,5 +134,20 @@ namespace InventarioRepuestos.Services
         {
             return _context.Products.Where(p => p.Activo).Sum(p => p.StockActual);
         }
+
+        // NUEVO: la lista de marcas DISTINTAS que existen en el catálogo, para
+        // el ComboBox de filtro del Catálogo. Distinct() quita los repetidos
+        // (si tienes 55 productos "Kanuni", esto devuelve "Kanuni" una sola vez).
+        // OrderBy() para que salgan alfabéticas en el desplegable, no en
+        // cualquier orden aleatorio.
+        public List<string> ObtenerMarcasDisponibles()
+        {
+            return _context.Products
+                .Where(p => p.Activo)
+                .Select(p => p.Marca)
+                .Distinct()
+                .OrderBy(m => m)
+                .ToList();
+        }
     }
 }

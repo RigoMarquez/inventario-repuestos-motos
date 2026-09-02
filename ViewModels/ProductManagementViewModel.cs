@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Linq;
 using InventarioRepuestos.Models;
 using InventarioRepuestos.Services;
 
@@ -17,6 +18,23 @@ namespace InventarioRepuestos.ViewModels
 
             Productos = new ObservableCollection<Product>(_productService.ObtenerTodos());
             Categorias = new ObservableCollection<Category>(_categoryService.ObtenerTodos());
+
+            // NUEVO: filtros de Categoría y Marca para la TABLA (distintos de
+            // CategoriaSeleccionada, que es del FORMULARIO de crear/editar -
+            // por eso estos llevan el sufijo "Filtro", para no chocar nombres).
+            var todasLasCategorias = new Category { Id = -1, Nombre = "(Todas las categorías)" };
+            var listaCategoriasFiltro = new ObservableCollection<Category> { todasLasCategorias };
+            foreach (var c in _categoryService.ObtenerTodos())
+                listaCategoriasFiltro.Add(c);
+            CategoriasFiltro = listaCategoriasFiltro;
+            CategoriaFiltro = todasLasCategorias;
+
+            const string TODAS_LAS_MARCAS = "(Todas las marcas)";
+            var listaMarcasFiltro = new ObservableCollection<string> { TODAS_LAS_MARCAS };
+            foreach (var m in _productService.ObtenerMarcasDisponibles())
+                listaMarcasFiltro.Add(m);
+            MarcasFiltro = listaMarcasFiltro;
+            MarcaFiltro = TODAS_LAS_MARCAS;
         }
 
         // ---------------- LISTA ----------------
@@ -29,6 +47,26 @@ namespace InventarioRepuestos.ViewModels
         }
 
         public ObservableCollection<Category> Categorias { get; private set; }
+
+        // ---------------- NUEVO: FILTROS DE LA TABLA (Categoría y Marca) ----------------
+
+        public ObservableCollection<Category> CategoriasFiltro { get; }
+
+        private Category? _categoriaFiltro;
+        public Category? CategoriaFiltro
+        {
+            get => _categoriaFiltro;
+            set { _categoriaFiltro = value; OnPropertyChanged(nameof(CategoriaFiltro)); }
+        }
+
+        public ObservableCollection<string> MarcasFiltro { get; }
+
+        private string _marcaFiltro = string.Empty;
+        public string MarcaFiltro
+        {
+            get => _marcaFiltro;
+            set { _marcaFiltro = value; OnPropertyChanged(nameof(MarcaFiltro)); }
+        }
 
         private Product? _productoSeleccionado;
         public Product? ProductoSeleccionado
@@ -225,12 +263,19 @@ namespace InventarioRepuestos.ViewModels
         }
 
         // ---------------- MÉTODO DE BÚSQUEDA ----------------
-
+        // ACTUALIZADO: ahora combina texto + CategoriaFiltro + MarcaFiltro,
+        // mismo patrón de "los 3 filtros juntos" que ya usamos en el Catálogo.
         public void Buscar()
         {
             var encontrados = string.IsNullOrWhiteSpace(TextoBusqueda)
                 ? _productService.ObtenerTodos()
-                : _productService.BuscarPorNombre(TextoBusqueda); // O tu método que busca por nombre o SKU
+                : _productService.BuscarPorNombre(TextoBusqueda);
+
+            if (CategoriaFiltro is not null && CategoriaFiltro.Id != -1)
+                encontrados = encontrados.Where(p => p.CategoryId == CategoriaFiltro.Id).ToList();
+
+            if (!string.IsNullOrEmpty(MarcaFiltro) && MarcaFiltro != "(Todas las marcas)")
+                encontrados = encontrados.Where(p => p.Marca == MarcaFiltro).ToList();
 
             // Actualizamos la colección observable con los resultados
             Productos = new ObservableCollection<Product>(encontrados);

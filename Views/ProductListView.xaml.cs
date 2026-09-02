@@ -20,14 +20,18 @@ namespace InventarioRepuestos.Views
         {
             _viewModel.Buscar();
         }
-        // NUEVO: cuando el usuario elige una categoría distinta en el ComboBox,
+        // Cuando el usuario elige una categoría distinta en el ComboBox,
         // volvemos a buscar automáticamente (sin necesitar un botón aparte).
         private void ComboCategoria_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             _viewModel.Buscar();
         }
-
-        // NUEVO: abre "Gestión de Compatibilidad" con el producto de esta fila
+        // NUEVO: mismo patrón, pero para el filtro de marca.
+        private void ComboMarca_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            _viewModel.Buscar();
+        }
+        // Abre "Gestión de Compatibilidad" con el producto de esta fila
         // ya preseleccionado, usando el constructor sobrecargado que agregamos.
         // Mismo patrón de siempre: el DataContext del botón (dentro de una fila
         // del DataGrid) es automáticamente el objeto de esa fila - en este caso, un Product.
@@ -35,7 +39,6 @@ namespace InventarioRepuestos.Views
         {
             var boton = (Button)sender;
             var producto = (Product)boton.DataContext;
-
             // .Show() (no ShowDialog()) porque no es un diálogo bloqueante -
             // el usuario puede seguir usando el Catálogo mientras la tiene abierta,
             // igual que las demás pantallas de gestión del proyecto.

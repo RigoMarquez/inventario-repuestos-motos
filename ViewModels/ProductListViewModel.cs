@@ -30,6 +30,18 @@ namespace InventarioRepuestos.ViewModels
             // arranque en blanco - visualmente confirma "sin filtro activo".
             CategoriaSeleccionada = todasLasCategorias;
 
+            // NUEVO: mismo patrón "señuelo" para el filtro de Marca, pero como
+            // Marca es solo texto (no una entidad con Id como Category), el
+            // señuelo es simplemente el string "(Todas las marcas)" - no hace
+            // falta ningún Id=-1 aquí, con string.Empty comparado por igualdad
+            // de texto es suficiente para distinguirlo de una marca real.
+            const string TODAS_LAS_MARCAS = "(Todas las marcas)";
+            var listaMarcas = new ObservableCollection<string> { TODAS_LAS_MARCAS };
+            foreach (var m in _productService.ObtenerMarcasDisponibles())
+                listaMarcas.Add(m);
+            Marcas = listaMarcas;
+            MarcaSeleccionada = TODAS_LAS_MARCAS;
+
             // Al abrir la pantalla, mostramos el catálogo completo de una vez
             // (sin esperar a que el usuario escriba algo primero)
             Resultados = new ObservableCollection<Product>(_productService.ObtenerTodos());
@@ -61,6 +73,24 @@ namespace InventarioRepuestos.ViewModels
                 OnPropertyChanged(nameof(CategoriaSeleccionada));
             }
         }
+
+        // NUEVO: lista de marcas para el ComboBox de filtro - mismo patrón
+        // que Categorias, no necesita campanita propia.
+        public ObservableCollection<string> Marcas { get; }
+
+        // La marca que el usuario eligió para filtrar. Si es "(Todas las
+        // marcas)", significa "sin filtrar por esto" - ver Buscar().
+        private string _marcaSeleccionada = string.Empty;
+        public string MarcaSeleccionada
+        {
+            get => _marcaSeleccionada;
+            set
+            {
+                _marcaSeleccionada = value;
+                OnPropertyChanged(nameof(MarcaSeleccionada));
+            }
+        }
+
         // ObservableCollection en vez de List: esta versión especial de lista
         // YA TIENE su propia "campanita" incorporada para cuando se agregan o
         // quitan elementos (List normal no avisa cambios, ObservableCollection sí).
@@ -77,12 +107,13 @@ namespace InventarioRepuestos.ViewModels
         }
         // ---------------- MÉTODOS ----------------
         // Se llamaría cuando el usuario le da clic al botón "Buscar", o cuando
-        // cambia la categoría seleccionada en el ComboBox (la conexión se hace
-        // en el code-behind de la View, como vimos con BotonCumplirAnios_Click).
+        // cambia la categoría o marca seleccionada en el ComboBox (la conexión
+        // se hace en el code-behind de la View, como vimos con BotonCumplirAnios_Click).
         //
-        // Combina los dos filtros: si hay texto escrito, filtra por nombre;
+        // Combina los TRES filtros: si hay texto escrito, filtra por nombre;
         // si además hay una categoría REAL elegida (ni null, ni el señuelo
-        // Id=-1), filtra también por eso encima.
+        // Id=-1), filtra también por eso; y si además hay una marca REAL
+        // elegida (no el señuelo de texto), filtra también por eso encima.
         public void Buscar()
         {
             var encontrados = string.IsNullOrWhiteSpace(TextoBusqueda)
@@ -91,6 +122,9 @@ namespace InventarioRepuestos.ViewModels
 
             if (CategoriaSeleccionada is not null && CategoriaSeleccionada.Id != -1)
                 encontrados = encontrados.Where(p => p.CategoryId == CategoriaSeleccionada.Id).ToList();
+
+            if (!string.IsNullOrEmpty(MarcaSeleccionada) && MarcaSeleccionada != "(Todas las marcas)")
+                encontrados = encontrados.Where(p => p.Marca == MarcaSeleccionada).ToList();
 
             Resultados = new ObservableCollection<Product>(encontrados);
         }

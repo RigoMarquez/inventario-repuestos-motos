@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using InventarioRepuestos.Models;
 using InventarioRepuestos.ViewModels;
 namespace InventarioRepuestos.Views
 {
@@ -26,7 +27,7 @@ namespace InventarioRepuestos.Views
         {
             _viewModel.Buscar();
         }
-        // NUEVO: cuando cambian los filtros de Categoría o Marca en la tabla,
+        // Cuando cambian los filtros de Categoría o Marca en la tabla,
         // volvemos a buscar automáticamente (mismo patrón que el Catálogo).
         private void ComboCategoriaFiltro_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
@@ -35,6 +36,16 @@ namespace InventarioRepuestos.Views
         private void ComboMarcaFiltro_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             _viewModel.Buscar();
+        }
+        // NUEVO: abre "Gestión de Compatibilidad" con el producto de esta fila
+        // ya preseleccionado, exactamente el mismo patrón que ya usamos en
+        // ProductListView.xaml.cs (el DataContext del botón, dentro de una fila
+        // del DataGrid, es automáticamente el objeto de esa fila - un Product).
+        private void BotonCompatibilidad_Click(object sender, RoutedEventArgs e)
+        {
+            var boton = (Button)sender;
+            var producto = (Product)boton.DataContext;
+            new CompatibilityManagementView(producto).Show();
         }
     }
 }

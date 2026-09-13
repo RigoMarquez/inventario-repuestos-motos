@@ -48,7 +48,12 @@ namespace InventarioRepuestos.Services
                     Fecha = DateTime.UtcNow,
                     Origen = "Venta",
                     Usuario = usuario,
-                    Nota = $"Venta ID: {venta.Id}, Producto: {producto.Nombre}"
+                    // CORREGIDO: antes decía "Venta ID: {venta.Id}, ..." aquí mismo,
+                    // pero en este punto venta.Id TODAVÍA vale 0 (Postgres solo le
+                    // asigna el Id real al insertar la fila, en el SaveChanges() de
+                    // más abajo) - por eso todas las notas viejas mostraban "Venta ID: 0".
+                    // Dejamos la nota SIN el Id por ahora, y la completamos después.
+                    Nota = $"Producto: {producto.Nombre}"
                 };
                 venta.MovimientosGenerados.Add(movimiento);
             }
@@ -61,13 +66,21 @@ namespace InventarioRepuestos.Services
             _context.Sales.Add(venta);
             _context.SaveChanges();
 
+            // NUEVO: recién AQUÍ venta.Id ya tiene su valor real (asignado por
+            // Postgres en el SaveChanges de arriba) - completamos la Nota de
+            // cada movimiento con el Id correcto, antes de guardar de nuevo.
+            foreach (var movimiento in venta.MovimientosGenerados)
+            {
+                movimiento.Nota = $"Venta ID: {venta.Id}, {movimiento.Nota}";
+            }
+
             // El NumeroFactura se genera AQUÍ, no antes - porque venta.Id solo
             // existe DESPUÉS de que SaveChanges() lo asigne (antes de guardar,
             // Id vale 0 para cualquier registro nuevo). Es automático, único
             // (viene del Id autogenerado por Postgres) y secuencial - ya no
             // depende de que el usuario escriba nada a mano.
             venta.NumeroFactura = $"V-{venta.Id:D6}";   // ej: "V-000001", "V-000002"...
-            _context.SaveChanges();   // segundo guardado, ahora con el número ya puesto
+            _context.SaveChanges();   // segundo guardado, ahora con el número Y la nota ya corregidos
         }
 
         // ---------------- MÉTODOS AUXILIARES ----------------

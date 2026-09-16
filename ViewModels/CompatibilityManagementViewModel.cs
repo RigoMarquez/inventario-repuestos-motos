@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Linq;
 using InventarioRepuestos.Models;
 using InventarioRepuestos.Services;
 
@@ -16,6 +17,10 @@ namespace InventarioRepuestos.ViewModels
             _motorcycleModelService = motorcycleModelService;
 
             TodosLosModelos = new ObservableCollection<MotorcycleModel>(_motorcycleModelService.ObtenerTodos());
+
+            // NUEVO: al abrir, la lista filtrada empieza igual a la lista
+            // completa (sin ningún filtro escrito todavía).
+            ModelosFiltrados = new ObservableCollection<MotorcycleModel>(TodosLosModelos);
 
             // Al abrir la pantalla, mostramos el catálogo completo de una vez
             // (sin esperar a que el usuario escriba algo primero)
@@ -60,8 +65,35 @@ namespace InventarioRepuestos.ViewModels
             set { _compatibilidadesActuales = value; OnPropertyChanged(nameof(CompatibilidadesActuales)); }
         }
 
-        // Todos los modelos de moto que existen, para elegir cuál agregar como compatible
+        // Todos los modelos de moto que existen - la lista COMPLETA, sin filtrar.
+        // El ComboBox ya NO se conecta directo a esta - se conecta a
+        // ModelosFiltrados (ver abajo), que es la versión reducida según lo
+        // que el usuario va escribiendo.
         public ObservableCollection<MotorcycleModel> TodosLosModelos { get; private set; }
+
+        // NUEVO: texto que el usuario escribe para filtrar la lista de modelos,
+        // en tiempo real, sin necesitar botón de "Buscar" (a diferencia de la
+        // búsqueda de productos, aquí la lista es chica y filtrar al instante
+        // es más rápido que forzar un clic extra cada vez).
+        private string _textoFiltroModelo = string.Empty;
+        public string TextoFiltroModelo
+        {
+            get => _textoFiltroModelo;
+            set
+            {
+                _textoFiltroModelo = value;
+                OnPropertyChanged(nameof(TextoFiltroModelo));
+                FiltrarModelos();
+            }
+        }
+
+        // NUEVO: la lista YA filtrada, a la que el ComboBox del XAML se conecta.
+        private ObservableCollection<MotorcycleModel> _modelosFiltrados = new();
+        public ObservableCollection<MotorcycleModel> ModelosFiltrados
+        {
+            get => _modelosFiltrados;
+            set { _modelosFiltrados = value; OnPropertyChanged(nameof(ModelosFiltrados)); }
+        }
 
         private MotorcycleModel? _modeloParaAgregar;
         public MotorcycleModel? ModeloParaAgregar
@@ -99,6 +131,25 @@ namespace InventarioRepuestos.ViewModels
         {
             var encontrados = _productService.BuscarPorNombre(TextoBusquedaProducto);
             ResultadosBusquedaProducto = new ObservableCollection<Product>(encontrados);
+        }
+
+        // NUEVO: filtra TodosLosModelos según TextoFiltroModelo, buscando
+        // coincidencias en NombreCompleto (Marca + Modelo juntos) sin
+        // distinguir mayúsculas/minúsculas. Si el texto está vacío, muestra
+        // la lista completa - igual patrón que ya usamos con productos.
+        private void FiltrarModelos()
+        {
+            if (string.IsNullOrWhiteSpace(TextoFiltroModelo))
+            {
+                ModelosFiltrados = new ObservableCollection<MotorcycleModel>(TodosLosModelos);
+                return;
+            }
+
+            var encontrados = TodosLosModelos
+                .Where(m => m.NombreCompleto.Contains(TextoFiltroModelo, System.StringComparison.OrdinalIgnoreCase))
+                .ToList();
+
+            ModelosFiltrados = new ObservableCollection<MotorcycleModel>(encontrados);
         }
 
         // NUEVO: se usa cuando esta pantalla se abre desde el botón de
@@ -163,6 +214,11 @@ namespace InventarioRepuestos.ViewModels
 
             TodosLosModelos = new ObservableCollection<MotorcycleModel>(_motorcycleModelService.ObtenerTodos());
             OnPropertyChanged(nameof(TodosLosModelos));
+
+            // NUEVO: refrescamos también la lista filtrada, para que el
+            // modelo recién creado aparezca de inmediato en el ComboBox
+            // (respetando el filtro de texto que hubiera en ese momento).
+            FiltrarModelos();
 
             NuevaMarca = string.Empty;
             NuevoModelo = string.Empty;

@@ -62,9 +62,18 @@
                 </DataGrid.Columns>
             </DataGrid>
 
+            <!-- NUEVO: filtro de texto para el modelo a agregar, filtra en
+                 tiempo real mientras escribes (sin necesitar botón "Buscar") -->
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                <TextBlock Text="Filtrar:" Width="110" VerticalAlignment="Center" />
+                <TextBox x:Name="TxtFiltroModelo"
+                         Text="{Binding TextoFiltroModelo, UpdateSourceTrigger=PropertyChanged}"
+                         Width="220" Padding="4" />
+            </StackPanel>
+
             <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
                 <TextBlock Text="Agregar modelo:" Width="110" VerticalAlignment="Center" />
-                <ComboBox ItemsSource="{Binding TodosLosModelos}"
+                <ComboBox ItemsSource="{Binding ModelosFiltrados}"
                           SelectedItem="{Binding ModeloParaAgregar}"
                           DisplayMemberPath="NombreCompleto"
                           Width="220" Margin="0,0,10,0" />

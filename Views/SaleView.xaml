@@ -67,6 +67,16 @@
                     <DataGridTextColumn Header="Marca" Binding="{Binding Marca}" Width="100" />
                     <DataGridTextColumn Header="Stock" Binding="{Binding StockActual}" Width="80" />
                     <DataGridTextColumn Header="Precio" Binding="{Binding PrecioVenta, StringFormat='{}{0:C0}'}" Width="100" />
+                    <!-- NUEVO: botón de compatibilidad, igual que en el Catálogo.
+                         Muestra el conteo real de modelos de moto compatibles y
+                         abre Gestión de Compatibilidad con este producto ya cargado. -->
+                    <DataGridTemplateColumn Header="Compatibilidad" Width="130">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Button Content="{Binding TextoCompatibilidad}" Click="BotonCompatibilidad_Click" Padding="5,2" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
                 </DataGrid.Columns>
             </DataGrid>
 

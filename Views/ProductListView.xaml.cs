@@ -44,5 +44,16 @@ namespace InventarioRepuestos.Views
             // igual que las demás pantallas de gestión del proyecto.
             new CompatibilityManagementView(producto).Show();
         }
+
+        // NUEVO: manda el producto de esta fila a "Registrar Venta" ya precargado
+        // en "Productos en esta venta" (cantidad 1 y su precio de venta por
+        // defecto). Abrimos una ventana de venta nueva con el constructor
+        // sobrecargado, igual patrón que el botón de compatibilidad de arriba.
+        private void BotonVender_Click(object sender, RoutedEventArgs e)
+        {
+            var boton = (Button)sender;
+            var producto = (Product)boton.DataContext;
+            new SaleView(producto).Show();
+        }
     }
 }

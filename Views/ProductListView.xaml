@@ -53,6 +53,16 @@
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
+                <!-- NUEVO: manda este producto directo a "Registrar Venta",
+                     ya precargado en "Productos en esta venta" (cantidad 1 y
+                     su precio de venta por defecto). -->
+                <DataGridTemplateColumn Header="Vender" Width="80">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Button Content="Vender" Click="BotonVender_Click" Padding="5,2" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
             </DataGrid.Columns>
         </DataGrid>
     </Grid>

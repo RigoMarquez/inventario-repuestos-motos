@@ -21,6 +21,15 @@ namespace InventarioRepuestos.Views
             DataContext = _viewModel;
         }
 
+        // NUEVO: constructor sobrecargado - se usa cuando la venta se abre desde
+        // el botón "Vender" del Catálogo, con el producto ya elegido. Reutiliza
+        // el constructor de arriba (": this()") para no repetir la creación de
+        // Services/ViewModel, y solo agrega el paso extra de precargar el producto.
+        public SaleView(Product productoInicial) : this()
+        {
+            _viewModel.PrecargarProducto(productoInicial);
+        }
+
         private void BotonBuscarProducto_Click(object sender, RoutedEventArgs e)
         {
             _viewModel.BuscarProducto();
@@ -49,6 +58,16 @@ namespace InventarioRepuestos.Views
             var boton = (Button)sender;
             var item = (SaleItem)boton.DataContext;
             _viewModel.QuitarItem(item);
+        }
+
+        // NUEVO: abre "Gestión de Compatibilidad" con el producto de esta fila
+        // ya preseleccionado, igual que el botón del Catálogo. El DataContext
+        // del botón (dentro de una fila del DataGrid) es el Product de esa fila.
+        private void BotonCompatibilidad_Click(object sender, RoutedEventArgs e)
+        {
+            var boton = (Button)sender;
+            var producto = (Product)boton.DataContext;
+            new CompatibilityManagementView(producto).Show();
         }
     }
 }

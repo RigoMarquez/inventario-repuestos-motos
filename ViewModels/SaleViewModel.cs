@@ -200,6 +200,47 @@ namespace InventarioRepuestos.ViewModels
             OnPropertyChanged(nameof(TotalVenta));
         }
 
+        // NUEVO: se usa cuando la venta se abre desde el botón "Vender" del
+        // Catálogo, con el producto ya elegido. Deja el producto precargado en
+        // "Productos en esta venta" con cantidad 1 y su precio de venta por
+        // defecto, para que el usuario solo ajuste la cantidad y confirme.
+        // Reutiliza la misma validación de stock que AgregarItem.
+        public void PrecargarProducto(Product producto)
+        {
+            if (producto is null) return;
+
+            // Cuánto de este producto ya hay en la venta (normalmente 0, porque
+            // cada clic en "Vender" abre una ventana de venta nueva).
+            decimal yaEnVenta = Items
+                .Where(i => i.ProductId == producto.Id)
+                .Sum(i => i.Cantidad);
+
+            if (producto.StockActual < yaEnVenta + 1)
+            {
+                MensajeResultado = $"Stock insuficiente para '{producto.Nombre}'. Disponible: {producto.StockActual}.";
+                EsError = true;
+                return;
+            }
+
+            var existente = Items.FirstOrDefault(i => i.ProductId == producto.Id);
+            if (existente is not null)
+            {
+                existente.Cantidad += 1;
+            }
+            else
+            {
+                Items.Add(new SaleItem
+                {
+                    ProductId = producto.Id,
+                    Product = producto,
+                    Cantidad = 1,
+                    PrecioUnitario = producto.PrecioVenta
+                });
+            }
+
+            OnPropertyChanged(nameof(TotalVenta));
+        }
+
         public void RegistrarVenta(string usuario)
         {
             if (!Items.Any())

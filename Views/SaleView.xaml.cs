@@ -1,5 +1,7 @@
+using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using InventarioRepuestos.Models;
 using InventarioRepuestos.ViewModels;
 
@@ -19,6 +21,11 @@ namespace InventarioRepuestos.Views
             _viewModel = new SaleViewModel(productService, saleService);
 
             DataContext = _viewModel;
+
+            // NUEVO: si pegan texto, solo se permite si son caracteres válidos
+            // (ver los filtros más abajo).
+            DataObject.AddPastingHandler(TxtUsuario, TxtUsuario_OnPaste);
+            DataObject.AddPastingHandler(TxtRecibido, TxtRecibido_OnPaste);
         }
 
         // NUEVO: constructor sobrecargado - se usa cuando la venta se abre desde
@@ -42,7 +49,8 @@ namespace InventarioRepuestos.Views
 
         private void BotonRegistrarVenta_Click(object sender, RoutedEventArgs e)
         {
-            string usuario = string.IsNullOrWhiteSpace(TxtUsuario.Text) ? "Sin especificar" : TxtUsuario.Text;
+            // El ViewModel valida que no venga vacío (ya no se rellena solo).
+            string usuario = TxtUsuario.Text.Trim();
             _viewModel.RegistrarVenta(usuario);
 
             // Si la venta se registró con éxito, UltimaVentaRegistrada trae el
@@ -68,6 +76,41 @@ namespace InventarioRepuestos.Views
             var boton = (Button)sender;
             var producto = (Product)boton.DataContext;
             new CompatibilityManagementView(producto).Show();
+        }
+
+        // ---- NUEVO: filtros de escritura de los campos ----
+
+        // Usuario: solo letras y espacios (incluye tildes y ñ, para "Juan Pérez").
+        private static readonly Regex PatronSoloLetras = new(@"^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]+$");
+        // Recibido: solo números (pesos enteros, sin puntos ni comas).
+        private static readonly Regex PatronSoloNumeros = new(@"^[0-9]+$");
+
+        private void TxtUsuario_PreviewTextInput(object sender, TextCompositionEventArgs e)
+        {
+            e.Handled = !PatronSoloLetras.IsMatch(e.Text);
+        }
+
+        private void TxtRecibido_PreviewTextInput(object sender, TextCompositionEventArgs e)
+        {
+            e.Handled = !PatronSoloNumeros.IsMatch(e.Text);
+        }
+
+        private void TxtUsuario_OnPaste(object sender, DataObjectPastingEventArgs e)
+        {
+            if (!e.DataObject.GetDataPresent(typeof(string)) ||
+                !PatronSoloLetras.IsMatch((string)e.DataObject.GetData(typeof(string))))
+            {
+                e.CancelCommand();
+            }
+        }
+
+        private void TxtRecibido_OnPaste(object sender, DataObjectPastingEventArgs e)
+        {
+            if (!e.DataObject.GetDataPresent(typeof(string)) ||
+                !PatronSoloNumeros.IsMatch((string)e.DataObject.GetData(typeof(string))))
+            {
+                e.CancelCommand();
+            }
         }
     }
 }

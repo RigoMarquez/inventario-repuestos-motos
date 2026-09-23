@@ -22,7 +22,8 @@
                 <TextBlock Text="{Binding NumeroFactura}" Width="150" VerticalAlignment="Center" FontStyle="Italic" Foreground="Gray" />
 
                 <TextBlock Text="Usuario:" Width="60" VerticalAlignment="Center" Margin="20,0,0,0" />
-                <TextBox x:Name="TxtUsuario" Width="150" Padding="3" />
+                <TextBox x:Name="TxtUsuario" Width="150" Padding="3"
+                         PreviewTextInput="TxtUsuario_PreviewTextInput" />
             </StackPanel>
 
             <!-- NUEVO: forma de pago -->
@@ -38,7 +39,8 @@
             <StackPanel Orientation="Horizontal" Margin="0,0,0,8"
                         Visibility="{Binding EsEfectivo, Converter={StaticResource BoolToVis}}">
                 <TextBlock Text="Recibido:" Width="90" VerticalAlignment="Center" />
-                <TextBox Text="{Binding TotalEntregadoTexto, UpdateSourceTrigger=PropertyChanged}" Width="150" Padding="3" />
+                <TextBox x:Name="TxtRecibido" Text="{Binding TotalEntregadoTexto, UpdateSourceTrigger=PropertyChanged}" Width="150" Padding="3"
+                         PreviewTextInput="TxtRecibido_PreviewTextInput" />
                 <TextBlock Text="(para calcular el cambio)" VerticalAlignment="Center" Margin="10,0,0,0" Foreground="Gray" FontStyle="Italic" />
             </StackPanel>
 

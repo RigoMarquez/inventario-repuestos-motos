@@ -250,13 +250,43 @@ namespace InventarioRepuestos.ViewModels
                 return;
             }
 
+            // NUEVO: el usuario es obligatorio, para saber quién hizo la venta.
+            if (string.IsNullOrWhiteSpace(usuario))
+            {
+                MensajeResultado = "Escribe quién atiende la venta (campo Usuario).";
+                EsError = true;
+                return;
+            }
+
             // El campo de "Total Entregado" solo se toma en cuenta si la forma de
             // pago es Efectivo - con Transferencia/Tarjeta se ignora, aunque haya
             // quedado algo escrito ahí de un intento anterior.
             decimal? totalEntregado = null;
-            if (FormaPagoSeleccionada == FormaPago.Efectivo &&
-                decimal.TryParse(TotalEntregadoTexto, out var valorParseado))
+            if (FormaPagoSeleccionada == FormaPago.Efectivo)
             {
+                // NUEVO: con efectivo, el recibido es obligatorio...
+                if (string.IsNullOrWhiteSpace(TotalEntregadoTexto))
+                {
+                    MensajeResultado = "Escribe cuánto dinero recibiste (campo Recibido).";
+                    EsError = true;
+                    return;
+                }
+
+                if (!decimal.TryParse(TotalEntregadoTexto, out var valorParseado))
+                {
+                    MensajeResultado = "El valor recibido no es un número válido.";
+                    EsError = true;
+                    return;
+                }
+
+                // ...y no puede ser menor que el total de la venta.
+                if (valorParseado < TotalVenta)
+                {
+                    MensajeResultado = $"Lo recibido ({valorParseado:C0}) no alcanza para cubrir el total ({TotalVenta:C0}).";
+                    EsError = true;
+                    return;
+                }
+
                 totalEntregado = valorParseado;
             }
 

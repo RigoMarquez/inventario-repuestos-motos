@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace InventarioRepuestos.Models
 {
@@ -35,6 +36,18 @@ namespace InventarioRepuestos.Models
         // sección de "Recibido/Cambio" (solo aplica a pagos en Efectivo).
         [System.ComponentModel.DataAnnotations.Schema.NotMapped]
         public bool EsEfectivo => FormaPago == FormaPago.Efectivo;
+
+        // Propiedad calculada (NO se guarda en la BD): la fecha en hora local
+        // (Colombia). En la BD se guarda en UTC (Postgres lo exige para
+        // "timestamp with time zone"), pero para MOSTRAR/IMPRIMIR hay que
+        // convertirla, si no el recibo saldría 5 horas adelantado.
+        [System.ComponentModel.DataAnnotations.Schema.NotMapped]
+        public DateTime FechaLocal => Fecha.ToLocalTime();
+
+        // Propiedad calculada (NO se guarda en la BD): suma de las cantidades
+        // de todos los items, para el resumen "Total artículos" del recibo.
+        [System.ComponentModel.DataAnnotations.Schema.NotMapped]
+        public decimal TotalArticulos => Items.Sum(i => i.Cantidad);
 
         public List<SaleItem> Items { get; set; } = new();
 

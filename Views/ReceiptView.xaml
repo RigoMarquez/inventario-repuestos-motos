@@ -2,121 +2,121 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:conv="clr-namespace:InventarioRepuestos.Converters"
-        Title="Recibo de Venta" Height="650" Width="420"
+        Title="Recibo de Venta" Height="650" Width="200"
         WindowStartupLocation="CenterScreen">
 
     <Window.Resources>
         <conv:BoolToVisibilityConverter x:Key="BoolToVis" />
     </Window.Resources>
 
-    <Grid x:Name="RaizParaImprimir" Margin="20">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
+    <!-- DockPanel: el botón "Imprimir" queda abajo y FUERA del área impresa.
+         El recibo (RaizParaImprimir) va alineado ARRIBA-IZQUIERDA, sin scroll
+         ni centrado, para que al imprimir no se corra a la derecha y se corte. -->
+    <DockPanel>
+        <Button DockPanel.Dock="Bottom" Content="Imprimir" Click="BotonImprimir_Click"
+                Padding="10,6" HorizontalAlignment="Center" Margin="0,10" />
 
-        <!-- Este StackPanel es el que se imprime -->
-        <StackPanel x:Name="PanelRecibo" Grid.Row="0">
+        <!-- Área que SÍ se imprime, con ancho de tirilla de 58 mm (con margen
+             de seguridad: ~172 px = ~45,5 mm, dentro de los 48 mm imprimibles). -->
+        <Grid x:Name="RaizParaImprimir" Width="172" HorizontalAlignment="Left" VerticalAlignment="Top">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
 
-            <!-- Encabezado: datos completos de la empresa, como en las 3 facturas
-                 reales que revisamos. Cambia estos valores por los reales cuando
-                 los tengas - por ahora son datos de ejemplo. -->
-            <TextBlock Text="CAMFER MOTOS" FontSize="20" FontWeight="Bold" HorizontalAlignment="Center" />
-            <TextBlock Text="NIT: 900.123.456-7" FontSize="11" HorizontalAlignment="Center" />
-            <TextBlock Text="Cra 10 # 15-20, Valledupar - Cesar" FontSize="11" HorizontalAlignment="Center" />
-            <TextBlock Text="Tel: 300 123 4567" FontSize="11" HorizontalAlignment="Center" Margin="0,0,0,10" />
-            <Separator Margin="0,0,0,10" />
+            <!-- Encabezado: datos de la empresa -->
+            <StackPanel x:Name="PanelRecibo" Grid.Row="0">
+                <TextBlock Text="CAMFER MOTOS" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" />
+                <TextBlock Text="Manzana 43 Casa 32, Don Alberto" FontSize="9" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" />
+                <TextBlock Text="Tel: 3165162519" FontSize="9" HorizontalAlignment="Center" Margin="0,0,0,6" />
+                <Separator Margin="0,0,0,6" />
 
-            <StackPanel Orientation="Horizontal" Margin="0,0,0,3">
-                <TextBlock Text="Factura N°: " FontWeight="Bold" />
-                <TextBlock Text="{Binding NumeroFactura}" />
-            </StackPanel>
-
-            <StackPanel Orientation="Horizontal" Margin="0,0,0,3">
-                <TextBlock Text="Fecha: " FontWeight="Bold" />
-                <TextBlock Text="{Binding Fecha, StringFormat='{}{0:dd/MM/yyyy HH:mm}'}" />
-            </StackPanel>
-
-            <StackPanel Orientation="Horizontal" Margin="0,0,0,3">
-                <TextBlock Text="Atendido por: " FontWeight="Bold" />
-                <TextBlock Text="{Binding Usuario}" />
-            </StackPanel>
-
-            <!-- NUEVO: forma de pago, como en las 3 facturas reales -->
-            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                <TextBlock Text="Forma de pago: " FontWeight="Bold" />
-                <TextBlock Text="{Binding FormaPago}" />
-            </StackPanel>
-
-            <Separator Margin="0,0,0,10" />
-
-            <!-- Encabezados de la "tabla" de productos, como en la factura 2 y 3 -->
-            <Grid Margin="0,0,0,5">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="70" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="0" Text="Código" FontWeight="Bold" FontSize="11" />
-                <TextBlock Grid.Column="1" Text="Producto" FontWeight="Bold" FontSize="11" />
-                <TextBlock Grid.Column="2" Text="Cant." FontWeight="Bold" FontSize="11" Margin="5,0" />
-                <TextBlock Grid.Column="3" Text="Total" FontWeight="Bold" FontSize="11" />
-            </Grid>
-            <Separator Margin="0,0,0,10" />
-        </StackPanel>
-
-        <!-- Los items sí van en un ItemsControl aparte (más fácil de imprimir bien
-             las tablas usando el mismo mecanismo de "imprimir el panel completo") -->
-        <StackPanel Grid.Row="1">
-            <ItemsControl ItemsSource="{Binding Items}">
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                        <Grid Margin="0,0,0,8">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="70" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <!-- NUEVO: código (Sku) del producto, como en las facturas 2 y 3.
-                                 Margin a la derecha para que siempre quede separado del nombre,
-                                 y TextTrimming por si el código es más largo que el espacio
-                                 disponible (lo corta con "..." en vez de invadir la columna vecina) -->
-                            <TextBlock Grid.Column="0" Text="{Binding Product.Sku}" FontSize="11"
-                                       Margin="0,0,8,0" TextTrimming="CharacterEllipsis" />
-                            <TextBlock Grid.Column="1" Text="{Binding Product.Nombre}" TextWrapping="Wrap" FontSize="11" />
-                            <TextBlock Grid.Column="2" Text="{Binding Cantidad, StringFormat=' x{0} '}" Margin="5,0" FontSize="11" />
-                            <!-- Total de la línea (Cantidad x PrecioUnitario), usando la
-                                 propiedad calculada Subtotal del modelo -->
-                            <TextBlock Grid.Column="3" Text="{Binding Subtotal, StringFormat='{}{0:C0}'}" FontSize="11" />
-                        </Grid>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-        </StackPanel>
-
-        <!-- Total, forma de pago (efectivo: recibido/cambio), y botones -->
-        <StackPanel Grid.Row="2">
-            <Separator Margin="0,10,0,10" />
-            <TextBlock Text="{Binding Total, StringFormat='TOTAL: {0:C0}'}" FontSize="18" FontWeight="Bold" HorizontalAlignment="Right" Margin="0,0,0,10" />
-
-            <!-- NUEVO: solo se ve si la venta fue en Efectivo (igual que la factura del supermercado) -->
-            <StackPanel Visibility="{Binding EsEfectivo, Converter={StaticResource BoolToVis}}" Margin="0,0,0,15">
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                    <TextBlock Text="Recibido: " />
-                    <TextBlock Text="{Binding TotalEntregado, StringFormat='{}{0:C0}'}" />
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
+                    <TextBlock Text="Factura N&#176;: " FontWeight="Bold" FontSize="9" />
+                    <TextBlock Text="{Binding NumeroFactura}" FontSize="9" />
                 </StackPanel>
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                    <TextBlock Text="Cambio: " FontWeight="Bold" />
-                    <TextBlock Text="{Binding Cambio, StringFormat='{}{0:C0}'}" FontWeight="Bold" />
+
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
+                    <TextBlock Text="Fecha: " FontWeight="Bold" FontSize="9" />
+                    <TextBlock Text="{Binding FechaLocal, StringFormat='{}{0:dd/MM/yyyy HH:mm}'}" FontSize="9" />
                 </StackPanel>
+
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
+                    <TextBlock Text="Atendido por: " FontWeight="Bold" FontSize="9" />
+                    <TextBlock Text="{Binding Usuario}" FontSize="9" />
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                    <TextBlock Text="Forma de pago: " FontWeight="Bold" FontSize="9" />
+                    <TextBlock Text="{Binding FormaPago}" FontSize="9" />
+                </StackPanel>
+
+                <Separator Margin="0,0,0,6" />
+
+                <!-- Encabezados de la tabla de productos -->
+                <Grid Margin="0,0,0,3">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="44" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="22" />
+                        <ColumnDefinition Width="48" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="C&#243;digo" FontWeight="Bold" FontSize="9" />
+                    <TextBlock Grid.Column="1" Text="Producto" FontWeight="Bold" FontSize="9" />
+                    <TextBlock Grid.Column="2" Text="Cant." FontWeight="Bold" FontSize="9" />
+                    <TextBlock Grid.Column="3" Text="Total" FontWeight="Bold" FontSize="9" TextAlignment="Right" />
+                </Grid>
+                <Separator Margin="0,0,0,6" />
             </StackPanel>
 
-            <TextBlock Text="¡Gracias por su compra!" HorizontalAlignment="Center" FontStyle="Italic" Margin="0,0,0,15" />
+            <!-- Productos de la venta -->
+            <StackPanel Grid.Row="1">
+                <ItemsControl ItemsSource="{Binding Items}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="0,0,0,5">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="44" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="22" />
+                                    <ColumnDefinition Width="48" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="{Binding Product.Sku}" FontSize="9"
+                                           Margin="0,0,4,0" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Grid.Column="1" Text="{Binding Product.Nombre}" TextWrapping="Wrap" FontSize="9" Margin="0,0,4,0" />
+                                <TextBlock Grid.Column="2" Text="{Binding Cantidad, StringFormat=' x{0} '}" FontSize="9" />
+                                <TextBlock Grid.Column="3" Text="{Binding Subtotal, StringFormat='{}{0:C0}'}" FontSize="9" TextAlignment="Right" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
 
-            <Button Content="Imprimir" Click="BotonImprimir_Click" Padding="10,6" HorizontalAlignment="Center" />
-        </StackPanel>
-    </Grid>
+            <!-- Totales y pie -->
+            <StackPanel Grid.Row="2">
+                <Separator Margin="0,6,0,6" />
+                <TextBlock Text="{Binding Total, StringFormat='TOTAL: {0:C0}'}" FontSize="14" FontWeight="Bold" HorizontalAlignment="Right" Margin="0,0,0,4" />
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,4">
+                    <TextBlock Text="Total art&#237;culos: " FontSize="9" />
+                    <TextBlock Text="{Binding TotalArticulos, StringFormat='{}{0:0.##}'}" FontSize="9" FontWeight="Bold" />
+                </StackPanel>
+
+                <!-- Solo se ve si la venta fue en Efectivo -->
+                <StackPanel Visibility="{Binding EsEfectivo, Converter={StaticResource BoolToVis}}" Margin="0,0,0,6">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <TextBlock Text="Recibido: " FontSize="9" />
+                        <TextBlock Text="{Binding TotalEntregado, StringFormat='{}{0:C0}'}" FontSize="9" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <TextBlock Text="Cambio: " FontWeight="Bold" FontSize="9" />
+                        <TextBlock Text="{Binding Cambio, StringFormat='{}{0:C0}'}" FontWeight="Bold" FontSize="9" />
+                    </StackPanel>
+                </StackPanel>
+
+                <TextBlock Text="&#161;Gracias por su compra!" HorizontalAlignment="Center" FontStyle="Italic" FontSize="9" Margin="0,0,0,4" />
+            </StackPanel>
+        </Grid>
+    </DockPanel>
 </Window>

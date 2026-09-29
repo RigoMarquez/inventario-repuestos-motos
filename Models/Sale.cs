@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 
 namespace InventarioRepuestos.Models
@@ -55,7 +56,10 @@ namespace InventarioRepuestos.Models
         public List<InventoryMovement> MovimientosGenerados { get; set; } = new();
     }
 
-    public class SaleItem
+    // NUEVO: SaleItem ahora implementa INotifyPropertyChanged ("la campanita")
+    // para que el DataGrid de "Productos en esta venta" pueda EDITAR la cantidad
+    // y avise cuando cambia; así el Total de la venta se recalcula solo.
+    public class SaleItem : INotifyPropertyChanged
     {
         public int Id { get; set; }
 
@@ -65,7 +69,22 @@ namespace InventarioRepuestos.Models
         public int ProductId { get; set; }
         public Product? Product { get; set; }
 
-        public decimal Cantidad { get; set; }
+        // Antes era una auto-propiedad. Ahora tiene campo de respaldo para poder
+        // avisar (PropertyChanged) cuando alguien le cambia la cantidad, por
+        // ejemplo editándola directamente en la tabla.
+        private decimal _cantidad;
+        public decimal Cantidad
+        {
+            get => _cantidad;
+            set
+            {
+                if (_cantidad == value) return;
+                _cantidad = value;
+                OnPropertyChanged(nameof(Cantidad));
+                OnPropertyChanged(nameof(Subtotal));   // Subtotal se calcula con Cantidad
+            }
+        }
+
         public decimal PrecioUnitario { get; set; }
 
         // Propiedad calculada (mismo patrón que Product.Margen): el total de
@@ -74,5 +93,9 @@ namespace InventarioRepuestos.Models
         // Binding sin un Converter - más simple calcularlo aquí una sola vez).
         [System.ComponentModel.DataAnnotations.Schema.NotMapped]
         public decimal Subtotal => Cantidad * PrecioUnitario;
+
+        public event PropertyChangedEventHandler? PropertyChanged;
+        protected void OnPropertyChanged(string nombre) =>
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nombre));
     }
 }

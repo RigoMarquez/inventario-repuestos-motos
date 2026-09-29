@@ -98,20 +98,22 @@
             <!-- ================= ITEMS YA AGREGADOS ================= -->
             <TextBlock Text="Productos en esta venta" FontSize="16" FontWeight="Bold" Margin="0,0,0,10" />
 
+            <!-- NUEVO: la columna "Cantidad" es editable (doble clic). Las demás
+                 quedan de solo lectura; CanUserAddRows=False evita la fila vacía. -->
             <DataGrid ItemsSource="{Binding Items}"
                       AutoGenerateColumns="False"
-                      IsReadOnly="True"
+                      CanUserAddRows="False"
                       Height="150"
                       Margin="0,0,0,10">
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="Nombre" Binding="{Binding Product.Nombre}" Width="180">
+                    <DataGridTextColumn Header="Nombre" Binding="{Binding Product.Nombre}" Width="180" IsReadOnly="True">
                         <DataGridTextColumn.ElementStyle>
                             <Style TargetType="TextBlock" BasedOn="{StaticResource CeldaConWrap}" />
                         </DataGridTextColumn.ElementStyle>
                     </DataGridTextColumn>
                     <DataGridTextColumn Header="Cantidad" Binding="{Binding Cantidad}" Width="80" />
-                    <DataGridTextColumn Header="Precio Unit." Binding="{Binding PrecioUnitario, StringFormat='{}{0:C0}'}" Width="100" />
-                    <DataGridTemplateColumn Header="Quitar" Width="80">
+                    <DataGridTextColumn Header="Precio Unit." Binding="{Binding PrecioUnitario, StringFormat='{}{0:C0}'}" Width="100" IsReadOnly="True" />
+                    <DataGridTemplateColumn Header="Quitar" Width="80" IsReadOnly="True">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <Button Content="Quitar" Click="BotonQuitarItem_Click" Padding="5,2" />

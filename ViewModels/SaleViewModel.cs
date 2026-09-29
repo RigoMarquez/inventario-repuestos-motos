@@ -185,6 +185,7 @@ namespace InventarioRepuestos.ViewModels
             };
 
             Items.Add(nuevoItem);
+            EngancharItem(nuevoItem);   // NUEVO: escuchar cambios de cantidad de este item
             OnPropertyChanged(nameof(TotalVenta));   // TotalVenta es calculada, hay que avisar su cambio a mano
 
             ProductoParaAgregar = null;
@@ -196,7 +197,71 @@ namespace InventarioRepuestos.ViewModels
 
         public void QuitarItem(SaleItem item)
         {
+            DesengancharItem(item);   // NUEVO: dejar de escuchar este item
             Items.Remove(item);
+            OnPropertyChanged(nameof(TotalVenta));
+        }
+
+        // ---- NUEVO: edición directa de la cantidad en "Productos en esta venta" ----
+
+        // Nos suscribimos a cada item para enterarnos si le cambian la cantidad
+        // (SaleItem ya implementa INotifyPropertyChanged). Al quitar el item nos
+        // desuscribimos para no dejar "campanas" colgando.
+        private void EngancharItem(SaleItem item) => item.PropertyChanged += Item_PropertyChanged;
+        private void DesengancharItem(SaleItem item) => item.PropertyChanged -= Item_PropertyChanged;
+
+        // Bandera para que la corrección automática del valor no borre el mensaje
+        // de error que acabamos de mostrar (ni vuelva a validar en bucle).
+        private bool _ajustandoCantidad;
+
+        private void Item_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName != nameof(SaleItem.Cantidad)) return;
+            if (sender is not SaleItem item) return;
+
+            // Si venimos de corregir el valor nosotros mismos, solo avisamos que
+            // el total cambió (no volvemos a validar).
+            if (_ajustandoCantidad)
+            {
+                OnPropertyChanged(nameof(TotalVenta));
+                return;
+            }
+
+            decimal? correccion = null;
+            var stock = item.Product?.StockActual;
+
+            if (item.Cantidad <= 0)
+            {
+                MensajeResultado = "La cantidad debe ser mayor a cero.";
+                EsError = true;
+                correccion = 1;
+            }
+            else if (item.Cantidad != decimal.Truncate(item.Cantidad))
+            {
+                MensajeResultado = "La cantidad debe ser un número entero.";
+                EsError = true;
+                correccion = decimal.Truncate(item.Cantidad);
+                if (correccion <= 0) correccion = 1;
+            }
+            else if (stock.HasValue && item.Cantidad > stock.Value)
+            {
+                MensajeResultado = $"Stock insuficiente para '{item.Product!.Nombre}'. Disponible: {stock.Value}.";
+                EsError = true;
+                correccion = stock.Value;
+            }
+            else
+            {
+                MensajeResultado = string.Empty;
+                EsError = false;
+            }
+
+            if (correccion.HasValue)
+            {
+                _ajustandoCantidad = true;
+                item.Cantidad = correccion.Value;
+                _ajustandoCantidad = false;
+            }
+
             OnPropertyChanged(nameof(TotalVenta));
         }
 
@@ -229,13 +294,15 @@ namespace InventarioRepuestos.ViewModels
             }
             else
             {
-                Items.Add(new SaleItem
+                var nuevoItem = new SaleItem
                 {
                     ProductId = producto.Id,
                     Product = producto,
                     Cantidad = 1,
                     PrecioUnitario = producto.PrecioVenta
-                });
+                };
+                Items.Add(nuevoItem);
+                EngancharItem(nuevoItem);   // NUEVO: escuchar cambios de cantidad de este item
             }
 
             OnPropertyChanged(nameof(TotalVenta));

@@ -22,3 +22,5 @@ Thumbs.db
 # ---------- NuGet ----------
 packages/
 *.nupkg
+
+Properties/PublishProfiles/

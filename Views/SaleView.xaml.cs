@@ -28,13 +28,39 @@ namespace InventarioRepuestos.Views
             DataObject.AddPastingHandler(TxtRecibido, TxtRecibido_OnPaste);
         }
 
-        // NUEVO: constructor sobrecargado - se usa cuando la venta se abre desde
-        // el botón "Vender" del Catálogo, con el producto ya elegido. Reutiliza
-        // el constructor de arriba (": this()") para no repetir la creación de
-        // Services/ViewModel, y solo agrega el paso extra de precargar el producto.
-        public SaleView(Product productoInicial) : this()
+        // ---- NUEVO: una sola ventana de venta a la vez ----
+
+        // Referencia a la ventana de venta abierta (null si no hay ninguna).
+        // Es estática para que cualquier pantalla (Catálogo, menú, etc.) pueda
+        // reutilizarla en vez de abrir una nueva.
+        private static SaleView? _instanciaActual;
+
+        // Punto de entrada ÚNICO para abrir "Registrar Venta". Si ya hay una
+        // ventana abierta, le precarga el producto (si viene) y la trae al
+        // frente; si no hay ninguna, crea una nueva. Cuando la ventana se
+        // cierra, se "olvida" la referencia para que la próxima vez se cree otra.
+        public static void Mostrar(Product? productoInicial = null)
         {
-            _viewModel.PrecargarProducto(productoInicial);
+            if (_instanciaActual is null)
+            {
+                _instanciaActual = new SaleView();
+                _instanciaActual.Closed += (s, _) =>
+                {
+                    if (ReferenceEquals(_instanciaActual, s)) _instanciaActual = null;
+                };
+                _instanciaActual.Show();
+            }
+            else
+            {
+                if (_instanciaActual.WindowState == WindowState.Minimized)
+                    _instanciaActual.WindowState = WindowState.Normal;
+                _instanciaActual.Activate();   // traerla al frente
+            }
+
+            // Si venimos del botón "Vender" del Catálogo, se acumula el producto
+            // en la venta que ya está en curso.
+            if (productoInicial is not null)
+                _instanciaActual._viewModel.PrecargarProducto(productoInicial);
         }
 
         private void BotonBuscarProducto_Click(object sender, RoutedEventArgs e)

@@ -26,7 +26,8 @@ namespace InventarioRepuestos
 
         private void BotonRegistrarVenta_Click(object sender, RoutedEventArgs e)
         {
-            new Views.SaleView().Show();
+            // Ventana única: reutiliza la ventana de venta si ya está abierta.
+            Views.SaleView.Mostrar();
         }
 
         private void BotonAjusteManual_Click(object sender, RoutedEventArgs e)

@@ -30,6 +30,11 @@ namespace InventarioRepuestos
             Views.SaleView.Mostrar();
         }
 
+        private void BotonVentasRegistradas_Click(object sender, RoutedEventArgs e)
+        {
+            new Views.VentasRegistradasView().Show();
+        }
+
         private void BotonAjusteManual_Click(object sender, RoutedEventArgs e)
         {
             new Views.InventoryAdjustmentView().Show();

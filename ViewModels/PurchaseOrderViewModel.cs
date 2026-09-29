@@ -20,7 +20,10 @@ namespace InventarioRepuestos.ViewModels
             _purchaseOrderService = purchaseOrderService;
 
             Proveedores = new ObservableCollection<Supplier>(_supplierService.ObtenerTodos());
-            Fecha = DateTime.UtcNow;   // recuerda: Postgres exige UTC, igual que en InventoryMovement
+            // NUEVO: el DatePicker muestra una fecha LOCAL (hoy). Al guardar se
+            // convierte a UTC (ver RegistrarCompra); antes se usaba UtcNow, que
+            // de noche ya era el día siguiente y el DatePicker mostraba mañana.
+            Fecha = DateTime.Today;
 
             // Al abrir la pantalla, mostramos el catálogo completo de una vez
             // (sin esperar a que el usuario escriba algo primero)
@@ -242,7 +245,11 @@ namespace InventarioRepuestos.ViewModels
             var orden = new PurchaseOrder
             {
                 SupplierId = ProveedorSeleccionado.Id,
-                Fecha = Fecha,
+                // NUEVO: Npgsql solo acepta DateTime en UTC para 'timestamp with
+                // time zone'. La fecha que elige el usuario es local, así que la
+                // convertimos antes de guardar. (También arregla el fallo que
+                // ocurría al cambiar la fecha a mano en el DatePicker.)
+                Fecha = DateTime.SpecifyKind(Fecha.Date, DateTimeKind.Local).ToUniversalTime(),
                 NumeroFactura = NumeroFactura,
                 Flete = Flete,
                 OtrosGastos = OtrosGastos,

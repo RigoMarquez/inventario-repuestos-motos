@@ -87,6 +87,10 @@
                                 Click="BotonAjusteManual_Click"
                                 Style="{StaticResource MenuButtonStyle}"/>
 
+                        <Button Content="Ventas Registradas"
+                                Click="BotonVentasRegistradas_Click"
+                                Style="{StaticResource MenuButtonStyle}"/>
+
 
                         <!-- ADMINISTRACIÓN -->
                         <TextBlock Text="ADMINISTRACIÓN"
@@ -492,7 +496,7 @@
                                    Foreground="#2563EB"/>
 
                                             <TextBlock Grid.Column="2"
-                                   Text="{Binding Fecha}"/>
+                                   Text="{Binding FechaLocal, StringFormat='{}{0:dd/MM/yyyy HH:mm}'}"/>
 
                                             <TextBlock Grid.Column="3"
                                    Text="{Binding Cantidad}"

@@ -28,6 +28,11 @@ namespace InventarioRepuestos.Models
         // en null. Por eso es decimal? (opcional), no decimal a secas.
         public decimal? TotalEntregado { get; set; }
 
+        // NUEVO: estado de anulación. La venta NO se borra (trazabilidad): se
+        // marca como anulada y se guarda cuándo. El NumeroFactura se conserva.
+        public bool EstaAnulada { get; set; }
+        public DateTime? FechaAnulacion { get; set; }
+
         // Propiedad calculada (NO se guarda en la BD): el cambio a devolver.
         // Solo tiene valor real si TotalEntregado fue diligenciado.
         [System.ComponentModel.DataAnnotations.Schema.NotMapped]
@@ -37,6 +42,15 @@ namespace InventarioRepuestos.Models
         // sección de "Recibido/Cambio" (solo aplica a pagos en Efectivo).
         [System.ComponentModel.DataAnnotations.Schema.NotMapped]
         public bool EsEfectivo => FormaPago == FormaPago.Efectivo;
+
+        // NUEVO: propiedades calculadas para la pantalla "Ventas Registradas".
+        // Estado legible ("Activa"/"Anulada") y si se puede anular (las ya
+        // anuladas no muestran el botón).
+        [System.ComponentModel.DataAnnotations.Schema.NotMapped]
+        public string EstadoTexto => EstaAnulada ? "Anulada" : "Activa";
+
+        [System.ComponentModel.DataAnnotations.Schema.NotMapped]
+        public bool PuedeAnular => !EstaAnulada;
 
         // Propiedad calculada (NO se guarda en la BD): la fecha en hora local
         // (Colombia). En la BD se guarda en UTC (Postgres lo exige para

@@ -280,7 +280,13 @@ namespace InventarioRepuestos.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<bool>("EstaAnulada")
+                        .HasColumnType("boolean");
+
                     b.Property<DateTime>("Fecha")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("FechaAnulacion")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("FormaPago")

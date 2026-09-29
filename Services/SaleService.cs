@@ -132,6 +132,62 @@ namespace InventarioRepuestos.Services
             _context.SaveChanges();
         }
 
+        // ---------------- ANULAR UNA VENTA (sin borrarla) ----------------
+
+        // A diferencia de EliminarVenta (que borra el registro), AnularVenta
+        // CONSERVA la venta y su número de factura para trazabilidad; solo la
+        // marca como anulada, devuelve el stock y deja el rastro en el historial.
+        public void AnularVenta(int ventaId)
+        {
+            var venta = _context.Sales
+                .Include(s => s.Items)
+                .FirstOrDefault(s => s.Id == ventaId)
+                ?? throw new InvalidOperationException("La venta no existe.");
+
+            if (venta.EstaAnulada)
+                throw new InvalidOperationException($"La venta {venta.NumeroFactura} ya está anulada.");
+
+            foreach (var item in venta.Items)
+            {
+                var producto = _context.Products.Find(item.ProductId)
+                    ?? throw new InvalidOperationException($"El producto con ID {item.ProductId} no existe.");
+
+                // 1. Devolver el stock que la venta había restado.
+                producto.StockActual += item.Cantidad;
+
+                // 2. Movimiento nuevo que compensa la devolución (así todo cambio
+                //    de stock queda respaldado por un movimiento, como en el resto
+                //    del sistema). El movimiento de Salida original NO se borra.
+                _context.InventoryMovements.Add(new InventoryMovement
+                {
+                    ProductId = item.ProductId,
+                    Tipo = TipoMovimiento.AjustePositivo,
+                    Cantidad = item.Cantidad,
+                    Fecha = DateTime.UtcNow,
+                    SaleId = venta.Id,
+                    Origen = "Anulación de venta",
+                    ReferenciaDocumento = venta.NumeroFactura,
+                    Nota = $"Devolución de stock por anulación de la venta {venta.NumeroFactura}. Producto: {producto.Nombre}"
+                });
+
+                // 3. Marcar el movimiento original de esa venta como revertido
+                //    (no se borra, para no perder el rastro de que ocurrió).
+                var salida = _context.InventoryMovements
+                    .FirstOrDefault(m => m.SaleId == venta.Id
+                                      && m.ProductId == item.ProductId
+                                      && m.Tipo == TipoMovimiento.Salida);
+
+                if (salida is not null)
+                    salida.Nota = $"{salida.Nota} [REVERTIDO por anulación]";
+            }
+
+            // 4. Marcar la venta como anulada (el número de factura se conserva).
+            venta.EstaAnulada = true;
+            venta.FechaAnulacion = DateTime.UtcNow;
+
+            _context.SaveChanges();
+        }
+
         // ---------------- MÉTODOS DE CONSULTA DE HISTORIAL ----------------
 
         // Obtener todas las ventas dentro de un rango de fechas

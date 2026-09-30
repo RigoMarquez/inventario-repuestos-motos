@@ -9,7 +9,7 @@
             <!-- ================= BLOQUE 1: CABECERA DEL PEDIDO ================= -->
             <TextBlock Text="Datos del pedido" FontSize="16" FontWeight="Bold" Margin="0,0,0,10" />
 
-            <UniformGrid Columns="2" Rows="4">
+            <UniformGrid Columns="2">
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                     <TextBlock Text="Proveedor:" Width="110" VerticalAlignment="Center" />
                     <ComboBox ItemsSource="{Binding Proveedores}"

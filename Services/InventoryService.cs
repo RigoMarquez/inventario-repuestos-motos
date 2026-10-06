@@ -15,22 +15,9 @@ namespace InventarioRepuestos.Services
         {
             _context = context;
         }
-
-        // ---------------- EL MÉTODO PRINCIPAL: AJUSTE MANUAL ----------------
-
-        // Tu caso original: "vendí una unidad fuera del sistema, tengo que poder
-        // corregir el stock a mano". Sirve tanto para sumar (AjustePositivo, ej. si
-        // el conteo físico dio más de lo que el sistema creía) como para restar
-        // (AjusteNegativo, ej. una venta hecha fuera del sistema).
-        //
-        // costoUnitario es OPCIONAL:
-        // - Si lo conoces (ej. "sé que esta unidad costó $X"), se usa para recalcular
-        //   CostoPromedio con el mismo promedio ponderado que PurchaseOrderService.
-        // - Si NO lo das (el caso más común: corrección de conteo, no sabes el costo),
-        //   CostoPromedio NO se toca. Es la opción más segura: asumir $0 (lo que
-        //   hacíamos antes) siempre distorsiona el promedio hacia abajo; no tocarlo
-        //   equivale a asumir que esas unidades costaron igual que el promedio actual,
-        //   que es la suposición más neutral posible cuando no hay dato real.
+        // Ajuste manual de stock (suma o resta). costoUnitario es OPCIONAL: si no se
+        // da (lo normal en un conteo físico), NO se toca CostoPromedio - asumir $0
+        // distorsionaría el promedio hacia abajo; no tocarlo es la opción más neutral.
         public void RegistrarAjuste(int productId, decimal cantidad, TipoMovimiento tipo, string usuario, string? nota = null, decimal? costoUnitario = null)
         {
             if (tipo != TipoMovimiento.AjustePositivo && tipo != TipoMovimiento.AjusteNegativo)

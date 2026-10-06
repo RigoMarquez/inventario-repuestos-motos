@@ -91,6 +91,88 @@ namespace InventarioRepuestos.Services
                                     && spr.ReferenciaProveedor == referenciaProveedor);
         }
 
+        // ---------------- COMPONENTES / PAQUETES (Fase 2) ----------------
+
+        // Componentes de un código del proveedor:
+        // - Si la referencia TIENE componentes -> esos (es un paquete).
+        // - Si NO tiene componentes pero SÍ ProductId -> 1 componente sintético
+        //   (1 unidad, 100%). Es el respaldo para las referencias cargadas por SQL.
+        // - Si el código no existe -> null.
+        public List<SupplierProductReferenceComponent>? ObtenerComponentes(int supplierId, string referenciaProveedor)
+        {
+            var referencia = _context.SupplierProductReferences
+                .Include(r => r.Componentes)
+                    .ThenInclude(c => c.Product)
+                .Include(r => r.Product)
+                .FirstOrDefault(r => r.SupplierId == supplierId
+                                  && r.ReferenciaProveedor == referenciaProveedor);
+
+            if (referencia is null) return null;
+
+            if (referencia.Componentes.Any())
+                return referencia.Componentes.ToList();
+
+            if (referencia.Product is not null)
+                return new List<SupplierProductReferenceComponent>
+                {
+                    new SupplierProductReferenceComponent
+                    {
+                        ProductId = referencia.Product.Id,
+                        Product = referencia.Product,
+                        UnidadesPorPaquete = 1,
+                        PorcentajeCosto = 100
+                    }
+                };
+
+            return new List<SupplierProductReferenceComponent>();
+        }
+
+        // Crea o reemplaza el paquete de un código del proveedor.
+        // Deja ProductId = null: los componentes son la verdad (el respaldo por
+        // ProductId solo aplica cuando NO hay componentes).
+        // Borra los componentes viejos y guarda los nuevos en DOS SaveChanges,
+        // para no chocar con el índice único (referencia, producto).
+        public void GuardarPaquete(int supplierId, string referenciaProveedor,
+                                   List<SupplierProductReferenceComponent> componentes)
+        {
+            var referencia = _context.SupplierProductReferences
+                .Include(r => r.Componentes)
+                .FirstOrDefault(r => r.SupplierId == supplierId
+                                  && r.ReferenciaProveedor == referenciaProveedor);
+
+            if (referencia is null)
+            {
+                referencia = new SupplierProductReference
+                {
+                    SupplierId = supplierId,
+                    ReferenciaProveedor = referenciaProveedor,
+                    ProductId = null,
+                    UltimoCosto = 0,
+                    FechaUltimaCompra = null
+                };
+                _context.SupplierProductReferences.Add(referencia);
+            }
+
+            // 1) borrar los componentes viejos y confirmar
+            foreach (var viejo in referencia.Componentes.ToList())
+                _context.SupplierProductReferenceComponents.Remove(viejo);
+            _context.SaveChanges();
+
+            // 2) agregar los nuevos
+            foreach (var c in componentes)
+            {
+                referencia.Componentes.Add(new SupplierProductReferenceComponent
+                {
+                    ProductId = c.ProductId,
+                    UnidadesPorPaquete = c.UnidadesPorPaquete,
+                    PorcentajeCosto = c.PorcentajeCosto
+                });
+            }
+
+            referencia.ProductId = null;   // es un paquete: sin producto único
+            _context.SaveChanges();
+        }
+
         // Registrar la equivalencia por primera vez (cuando aparece un código nuevo
         // de este proveedor, conectado a un producto ya existente o recién creado)
         public void AgregarReferencia(int productId, int supplierId, string referenciaProveedor, decimal costoInicial)

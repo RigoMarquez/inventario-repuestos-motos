@@ -22,11 +22,7 @@ namespace InventarioRepuestos.Models
 
         public FormaPago FormaPago { get; set; } = FormaPago.Efectivo;
 
-        // Solo tiene sentido cuando FormaPago = Efectivo (como viste en la factura
-        // del supermercado: "Total Entregado" y "Total Cambio"). Para Transferencia
-        // o Tarjeta, normalmente el cliente paga el monto exacto, así que se deja
-        // en null. Por eso es decimal? (opcional), no decimal a secas.
-        public decimal? TotalEntregado { get; set; }
+        public decimal? TotalEntregado { get; set; }   // solo aplica a pago en Efectivo (por eso es nullable); con Transferencia/Tarjeta queda null
 
         // NUEVO: estado de anulación. La venta NO se borra (trazabilidad): se
         // marca como anulada y se guarda cuándo. El NumeroFactura se conserva.

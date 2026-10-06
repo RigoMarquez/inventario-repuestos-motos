@@ -25,13 +25,6 @@ namespace InventarioRepuestos.Models
         public string NombreCompleto => $"{Marca} {Modelo}";
         public List<ProductCompatibility> Compatibilidades { get; set; } = new(); // un modelo de moto puede ser compatible con muchos repuestos
 
-        /*
- * Esta relación funciona en ambos sentidos: desde Product.Compatibilidades puedes ver
- * para qué modelos de moto sirve un repuesto (ej. el carburador AKT-125 sirve para
- * NKD, Flex, Boxer CT...), y desde MotorcycleModel.Compatibilidades puedes ver, al revés,
- * qué repuestos le sirven a una moto específica (ej. a la NKD 125 le sirven el carburador,
- * la farola, etc.). Es la misma información en la tabla puente ProductCompatibility,
- * solo mirada desde dos ángulos distintos según la pregunta que necesites responder.
- */
+ 
     }
 }

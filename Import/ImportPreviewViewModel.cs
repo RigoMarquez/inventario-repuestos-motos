@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
@@ -96,7 +97,7 @@ namespace InventarioRepuestos.Import
 
         // Resumen rápido para mostrar en pantalla: cuántas se reconocieron solas
         public string ResumenReconocimiento =>
-            $"{Lineas.Count(l => l.ProductoFinal is not null)} de {Lineas.Count} productos reconocidos automáticamente";
+            $"{Lineas.Count(l => l.Reconocida)} de {Lineas.Count} productos reconocidos automáticamente";
 
         private string _mensajeResultado = string.Empty;
         public string MensajeResultado
@@ -147,17 +148,32 @@ namespace InventarioRepuestos.Import
 
                 foreach (var lineaLeida in factura.Lineas)
                 {
-                    var referencia = _supplierService.BuscarPorReferencia(
-                        ProveedorSeleccionado.Id, lineaLeida.ReferenciaProveedor);
-
                     // Asignar Datos dispara automáticamente el llenado de
                     // ModelosCompatiblesPropuestos, a partir de lo que sugirió la IA
                     // (ver el setter de Datos en LineaPreview.cs).
-                    lineasTraducidas.Add(new LineaPreview
+                    var lineaPreview = new LineaPreview { Datos = lineaLeida };
+
+                    // NUEVO (Fase 2): resolver el código a sus COMPONENTES.
+                    // Si la referencia no tiene componentes pero sí ProductId,
+                    // ObtenerComponentes devuelve 1 sintético (respaldo).
+                    var componentes = _supplierService.ObtenerComponentes(
+                        ProveedorSeleccionado.Id, lineaLeida.ReferenciaProveedor);
+
+                    if (componentes is not null)
                     {
-                        Datos = lineaLeida,
-                        ProductoReconocido = referencia?.Product
-                    });
+                        foreach (var c in componentes)
+                        {
+                            if (c.Product is null) continue;
+                            lineaPreview.Componentes.Add(new ComponenteResuelto
+                            {
+                                Producto = c.Product,
+                                UnidadesPorPaquete = c.UnidadesPorPaquete,
+                                PorcentajeCosto = c.PorcentajeCosto
+                            });
+                        }
+                    }
+
+                    lineasTraducidas.Add(lineaPreview);
                 }
 
                 Lineas = lineasTraducidas;
@@ -181,6 +197,35 @@ namespace InventarioRepuestos.Import
             OnPropertyChanged(nameof(ResumenReconocimiento));
         }
 
+        // NUEVO (Fase 2): recarga los componentes de una línea desde la BD. Se usa
+        // después de guardar el paquete en el diálogo "Definir paquete".
+        public void ReresolverLinea(LineaPreview linea)
+        {
+            if (ProveedorSeleccionado is null) return;
+
+            var nuevas = new ObservableCollection<ComponenteResuelto>();
+
+            var componentes = _supplierService.ObtenerComponentes(
+                ProveedorSeleccionado.Id, linea.Datos.ReferenciaProveedor);
+
+            if (componentes is not null)
+            {
+                foreach (var c in componentes)
+                {
+                    if (c.Product is null) continue;
+                    nuevas.Add(new ComponenteResuelto
+                    {
+                        Producto = c.Product,
+                        UnidadesPorPaquete = c.UnidadesPorPaquete,
+                        PorcentajeCosto = c.PorcentajeCosto
+                    });
+                }
+            }
+
+            linea.Componentes = nuevas;   // dispara el refresco de Estado/TextoExpansion
+            ActualizarResumen();
+        }
+
         // El paso final: arma el PurchaseOrder real y lo entrega al Service que
         // ya construimos hace semanas - el mismo que usa la pantalla manual.
         // AGREGADO: después de registrar la compra, también procesa las
@@ -193,12 +238,45 @@ namespace InventarioRepuestos.Import
                 return;
             }
 
-            var lineasSinResolver = Lineas.Where(l => l.ProductoFinal is null).ToList();
+            var lineasSinResolver = Lineas.Where(l => !l.Reconocida).ToList();
             if (lineasSinResolver.Any())
             {
                 MensajeResultado = $"Hay {lineasSinResolver.Count} línea(s) sin producto asignado. " +
-                                    "Elige un producto para cada una (o quítalas) antes de confirmar.";
+                                    "Elige un producto (o define el paquete) para cada una antes de confirmar.";
                 return;
+            }
+
+            // NUEVO (Fase 2): expandir cada línea a sus componentes. El total de la
+            // línea se reparte por % (residuo al último, para que sume EXACTO) y la
+            // cantidad facturada se multiplica por las unidades por paquete.
+            var items = new List<PurchaseOrderItem>();
+            foreach (var linea in Lineas)
+            {
+                var componentes = linea.ComponentesFinales;
+                decimal totalLinea = linea.Datos.ValorTotal;
+                decimal asignado = 0;
+
+                for (int i = 0; i < componentes.Count; i++)
+                {
+                    var c = componentes[i];
+                    decimal factor = c.PorcentajeCosto / 100m;
+
+                    decimal totalComponente = (i == componentes.Count - 1)
+                        ? totalLinea - asignado
+                        : Math.Round(totalLinea * factor, 4);
+                    asignado += totalComponente;
+
+                    items.Add(new PurchaseOrderItem
+                    {
+                        ProductId = c.Producto.Id,
+                        Cantidad = linea.Datos.Cantidad * c.UnidadesPorPaquete,
+                        PesoProrrateo = linea.Datos.Cantidad * factor,
+                        ReferenciaProveedorUsada = linea.Datos.ReferenciaProveedor,
+                        SubtotalFactura = Math.Round(linea.Datos.PrecioUnitarioSinDto * linea.Datos.Cantidad * factor, 4),
+                        DescuentoFactura = linea.Datos.PorcentajeDescuento,
+                        TotalFactura = totalComponente
+                    });
+                }
             }
 
             var orden = new PurchaseOrder
@@ -209,15 +287,7 @@ namespace InventarioRepuestos.Import
                 Flete = Flete,
                 Impuesto = Impuesto,
                 RetencionFuente = RetencionFuente,
-                Items = Lineas.Select(l => new PurchaseOrderItem
-                {
-                    ProductId = l.ProductoFinal!.Id,
-                    Cantidad = l.Datos.Cantidad,
-                    ReferenciaProveedorUsada = l.Datos.ReferenciaProveedor,
-                    SubtotalFactura = l.Datos.PrecioUnitarioSinDto * l.Datos.Cantidad,
-                    DescuentoFactura = l.Datos.PorcentajeDescuento,
-                    TotalFactura = l.Datos.ValorTotal
-                }).ToList()
+                Items = items
             };
 
             try
@@ -236,8 +306,14 @@ namespace InventarioRepuestos.Import
                             continue;   // entradas vacías o incompletas se ignoran, sin dar error
 
                         var modeloReal = BuscarOCrearModelo(modeloSugerido.Marca, modeloSugerido.Modelo);
-                        _motorcycleModelService.AgregarCompatibilidad(linea.ProductoFinal!.Id, modeloReal.Id);
-                        compatibilidadesAplicadas++;
+
+                        // NUEVO (Fase 2): en un paquete, la compatibilidad se aplica
+                        // a TODOS los componentes (los duplicados no fallan).
+                        foreach (var componente in linea.ComponentesFinales)
+                        {
+                            _motorcycleModelService.AgregarCompatibilidad(componente.Producto.Id, modeloReal.Id);
+                            compatibilidadesAplicadas++;
+                        }
                     }
                 }
 

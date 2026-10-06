@@ -30,41 +30,4 @@ namespace InventarioRepuestos.Models
         public decimal UltimoCosto { get; set; }
         public DateTime? FechaUltimaCompra { get; set; }
     }
-    /*
- * SupplierProductReference = tabla de traducción entre "el código que usa el
- * proveedor" y "tu producto interno". Kanuni y Ayco no conocen tu sistema, así
- * que cada uno usa SU PROPIO código para lo que para ti es el mismo tipo de
- * producto (o incluso productos distintos, si son marcas distintas).
- *
- * Cada FILA de esta tabla pertenece a UN SOLO producto y UN SOLO proveedor
- * (por eso ProductId/Product y SupplierId/Supplier son relaciones N:1, no N:M).
- * Lo "muchos" está del lado contrario: un producto puede tener MUCHAS filas
- * aquí (una por cada proveedor que lo vende), y un proveedor puede tener
- * MUCHAS filas aquí (una por cada producto que vende) - eso es lo que reflejan
- * Product.ReferenciasProveedor y Supplier.Referencias, las listas de lectura.
- *
- * Ejemplo con datos reales:
- *
- *   Id | ProductId          | SupplierId  | ReferenciaProveedor | UltimoCosto
- *   ---|--------------------|-------------|-----------------------|-------------
- *   1  | 11 (Farola Kanuni) | 1 (Kanuni)  | "KAN-4521"            | 45.000
- *   2  | 12 (Farola Ayco)   | 2 (Ayco)    | "AYC-889"             | 38.000
- *
- * Cuando el sistema lee el archivo de Kanuni y ve "KAN-4521", busca la fila
- * donde SupplierId=Kanuni Y ReferenciaProveedor="KAN-4521", y ahí encuentra
- * que corresponde al ProductId=11 - así sabe a qué producto sumarle stock.
- *
- * A diferencia de ProductCompatibility, esta clase SÍ tiene Id propio, porque
- * guarda datos adicionales sobre la relación (UltimoCosto, FechaUltimaCompra),
- * no es solo una conexión pura entre dos tablas.
- */
 }
-/*
- SupplierProductReference necesita las dos relaciones porque cada fila describe un vínculo específico entre un producto tuyo y un 
-proveedor concreto — sin ambas piezas, la fila no dice nada completo. Product/ProductId te dice cuál de tus productos es, y 
-Supplier/SupplierId te dice de cuál proveedor es esa referencia en particular; juntas responden la pregunta real: "¿qué código usa este 
-proveedor específico para este producto específico?" (ej. Kanuni usa "KAN-4521" para tu Farola Boxer, mientras que Ayco usa "AYC-889" 
-para esa misma pieza pero en su propia marca). Sin la relación a Product, sabrías de qué proveedor es el código pero no a cuál producto 
-tuyo corresponde; sin la relación a Supplier, sabrías qué producto es pero no de cuál proveedor viene ese código específico — por eso 
-hacen falta las dos al mismo tiempo.
- */

@@ -1,7 +1,12 @@
 <Window x:Class="InventarioRepuestos.Import.ImportPreviewView"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Importar Factura de Proveedor" Height="750" Width="1050">
+        xmlns:conv="clr-namespace:InventarioRepuestos.Converters"
+        Title="Importar Factura de Proveedor" Height="750" Width="1400">
+
+    <Window.Resources>
+        <conv:BoolToVisibilityConverter x:Key="BoolToVis" />
+    </Window.Resources>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="15">
@@ -73,13 +78,34 @@
                     <DataGridTextColumn Header="Cant." Binding="{Binding Datos.Cantidad}" Width="55" IsReadOnly="True" />
                     <DataGridTextColumn Header="Total" Binding="{Binding Datos.ValorTotal, StringFormat='{}{0:C0}'}" Width="85" IsReadOnly="True" />
                     <DataGridTextColumn Header="Estado" Binding="{Binding Estado}" Width="120" IsReadOnly="True" />
-                    <DataGridTemplateColumn Header="Producto (si no se reconoció)" Width="180">
+
+                    <!-- NUEVO (Fase 2): en qué se expande la línea (paquetes) -->
+                    <DataGridTemplateColumn Header="Se expande en" Width="230" IsReadOnly="True">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding TextoExpansion}" TextWrapping="Wrap" FontSize="11"
+                                           ToolTip="{Binding NombresExpansion}" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <!-- NUEVO (Fase 2): definir/editar el paquete de este código -->
+                    <DataGridTemplateColumn Header="Paquete" Width="130">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Button Content="Definir paquete..." Click="BotonDefinirPaquete_Click" Padding="5,2" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <DataGridTemplateColumn Header="Producto (si no se reconoció)" Width="160">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <ComboBox ItemsSource="{Binding DataContext.TodosLosProductos, RelativeSource={RelativeSource AncestorType=Window}}"
                                           DisplayMemberPath="Nombre"
                                           SelectedItem="{Binding ProductoSeleccionadoManual, UpdateSourceTrigger=PropertyChanged}"
-                                          SelectionChanged="ComboProductoManual_SelectionChanged" />
+                                          SelectionChanged="ComboProductoManual_SelectionChanged"
+                                          Visibility="{Binding MostrarComboManual, Converter={StaticResource BoolToVis}}" />
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>

@@ -1,5 +1,7 @@
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Linq;
 using InventarioRepuestos.Models;
 
 namespace InventarioRepuestos.Import
@@ -21,6 +23,10 @@ namespace InventarioRepuestos.Import
                 // porque el usuario debe poder agregar/quitar sin alterar el
                 // dato "crudo" original que vino de Gemini.
                 ModelosCompatiblesPropuestos = new ObservableCollection<ModeloSugerido>(_datos.ModelosSugeridos);
+
+                // NUEVO (Fase 2): la expansión depende de la cantidad, refrescarla.
+                OnPropertyChanged(nameof(TextoExpansion));
+                OnPropertyChanged(nameof(NombresExpansion));
             }
         }
 
@@ -43,12 +49,30 @@ namespace InventarioRepuestos.Import
         // Texto corto para mostrar en el botón de la tabla, ej. "Compatibilidad (3)"
         public string TextoCompatibilidad => $"Compatibilidad ({ModelosCompatiblesPropuestos.Count})";
 
-        // Si SupplierService.BuscarPorReferencia SÍ encontró el producto,
-        // queda aquí automáticamente.
-        public Product? ProductoReconocido { get; set; }
+        // NUEVO (Fase 2): componentes resueltos del código del proveedor.
+        // Si trae 1 o más, la línea es un "paquete" (o una referencia normal
+        // resuelta por su componente). Vacío = no reconocida por referencia.
+        private ObservableCollection<ComponenteResuelto> _componentes = new();
+        public ObservableCollection<ComponenteResuelto> Componentes
+        {
+            get => _componentes;
+            set
+            {
+                _componentes = value;
+                OnPropertyChanged(nameof(Componentes));
+                OnPropertyChanged(nameof(ComponentesFinales));
+                OnPropertyChanged(nameof(Reconocida));
+                OnPropertyChanged(nameof(Estado));
+                OnPropertyChanged(nameof(EsPaquete));
+                OnPropertyChanged(nameof(MostrarComboManual));
+                OnPropertyChanged(nameof(SeExpande));
+                OnPropertyChanged(nameof(TextoExpansion));
+                OnPropertyChanged(nameof(NombresExpansion));
+            }
+        }
 
-        // Si NO se reconoció, el usuario puede elegir manualmente un producto
-        // existente desde un ComboBox en la pantalla - esto es lo que se guarda ahí.
+        // Si la línea NO se reconoció, el usuario puede elegir manualmente un
+        // producto existente desde el ComboBox de la pantalla.
         private Product? _productoSeleccionadoManual;
         public Product? ProductoSeleccionadoManual
         {
@@ -57,17 +81,78 @@ namespace InventarioRepuestos.Import
             {
                 _productoSeleccionadoManual = value;
                 OnPropertyChanged(nameof(ProductoSeleccionadoManual));
+                OnPropertyChanged(nameof(ComponentesFinales));
+                OnPropertyChanged(nameof(Reconocida));
                 OnPropertyChanged(nameof(Estado));
-                OnPropertyChanged(nameof(ProductoFinal));
             }
         }
 
-        // El producto que finalmente se va a usar al confirmar: el reconocido
-        // automáticamente, o el elegido a mano si no se reconoció.
-        public Product? ProductoFinal => ProductoReconocido ?? ProductoSeleccionadoManual;
+        // Los componentes que se usarán al confirmar:
+        //  - los del paquete (referencia con componentes), o
+        //  - 1 sintético si el usuario eligió un producto manual (línea 1:1), o
+        //  - vacío si todavía no hay nada.
+        public List<ComponenteResuelto> ComponentesFinales
+        {
+            get
+            {
+                if (Componentes.Count > 0) return Componentes.ToList();
+
+                if (ProductoSeleccionadoManual is not null)
+                    return new List<ComponenteResuelto>
+                    {
+                        new ComponenteResuelto
+                        {
+                            Producto = ProductoSeleccionadoManual,
+                            UnidadesPorPaquete = 1,
+                            PorcentajeCosto = 100
+                        }
+                    };
+
+                return new List<ComponenteResuelto>();
+            }
+        }
+
+        // Es "paquete" cuando el código trae componentes definidos.
+        public bool EsPaquete => Componentes.Count > 0;
+
+        // El ComboBox manual solo se muestra si la línea NO es un paquete.
+        public bool MostrarComboManual => !EsPaquete;
+
+        public bool Reconocida => ComponentesFinales.Count > 0;
 
         // Texto para mostrar en la columna "Estado" de la tabla
-        public string Estado => ProductoFinal is not null ? "✓ Reconocido" : "⚠ Necesita revisión";
+        public string Estado => Reconocida ? "✓ Reconocido" : "⚠ Necesita revisión";
+
+        // Solo mostramos "Se expande en" cuando el código DE VERDAD se multiplica
+        // o se parte:
+        //  - más de 1 componente (ej. baberos: IZQ + DER), o
+        //  - 1 componente con más de 1 unidad (ej. bujías: caja ×10).
+        // Si es 1 a 1, la columna queda vacía (no aporta nada).
+        public bool SeExpande => Componentes.Count > 1
+                              || (Componentes.Count == 1 && Componentes[0].UnidadesPorPaquete != 1);
+
+        // Texto corto para la columna "Se expande en": ej. "→ 20 × AK-22869".
+        public string TextoExpansion
+        {
+            get
+            {
+                if (!SeExpande) return string.Empty;
+                var partes = Componentes.Select(c =>
+                    $"{Datos.Cantidad * c.UnidadesPorPaquete:0.##} × {c.Producto.Sku}");
+                return "→ " + string.Join("  +  ", partes);
+            }
+        }
+
+        // Tooltip con los nombres completos (los SKU solos no siempre bastan).
+        public string NombresExpansion
+        {
+            get
+            {
+                if (!SeExpande) return string.Empty;
+                return string.Join("\n", Componentes.Select(c =>
+                    $"{Datos.Cantidad * c.UnidadesPorPaquete:0.##} × {c.Producto.Nombre}"));
+            }
+        }
 
         public event PropertyChangedEventHandler? PropertyChanged;
         protected void OnPropertyChanged(string nombre) =>

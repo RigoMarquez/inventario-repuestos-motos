@@ -127,5 +127,30 @@ namespace InventarioRepuestos.Import
             // Forzamos el refresco manualmente aquí.
             linea.ModelosCompatiblesPropuestos = linea.ModelosCompatiblesPropuestos;
         }
+
+        // NUEVO (Fase 2): abre el diálogo para definir/editar el paquete de esta línea.
+        // Al guardar, se re-resuelven los componentes y la línea se actualiza sola.
+        private void BotonDefinirPaquete_Click(object sender, RoutedEventArgs e)
+        {
+            if (_viewModel.ProveedorSeleccionado is null) return;
+
+            var boton = (Button)sender;
+            var linea = (LineaPreview)boton.DataContext;
+
+            var dialogo = new DefinirPaqueteView(
+                _supplierService,
+                _productService,
+                _viewModel.ProveedorSeleccionado,
+                linea.Datos.ReferenciaProveedor,
+                linea.Datos.Descripcion)
+            {
+                Owner = this
+            };
+
+            if (dialogo.ShowDialog() == true)
+            {
+                _viewModel.ReresolverLinea(linea);
+            }
+        }
     }
 }

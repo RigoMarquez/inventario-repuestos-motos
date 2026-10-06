@@ -248,6 +248,9 @@ namespace InventarioRepuestos.Migrations
                     b.Property<decimal>("DescuentoFactura")
                         .HasColumnType("decimal(18,4)");
 
+                    b.Property<decimal>("PesoProrrateo")
+                        .HasColumnType("decimal(18,4)");
+
                     b.Property<int>("ProductId")
                         .HasColumnType("integer");
 
@@ -381,7 +384,7 @@ namespace InventarioRepuestos.Migrations
                     b.Property<DateTime?>("FechaUltimaCompra")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<int>("ProductId")
+                    b.Property<int?>("ProductId")
                         .HasColumnType("integer");
 
                     b.Property<string>("ReferenciaProveedor")
@@ -402,6 +405,36 @@ namespace InventarioRepuestos.Migrations
                         .IsUnique();
 
                     b.ToTable("SupplierProductReferences");
+                });
+
+            modelBuilder.Entity("InventarioRepuestos.Models.SupplierProductReferenceComponent", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("PorcentajeCosto")
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("SupplierProductReferenceId")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("UnidadesPorPaquete")
+                        .HasColumnType("decimal(18,4)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductId");
+
+                    b.HasIndex("SupplierProductReferenceId", "ProductId")
+                        .IsUnique();
+
+                    b.ToTable("SupplierProductReferenceComponents");
                 });
 
             modelBuilder.Entity("InventarioRepuestos.Models.Category", b =>
@@ -522,9 +555,7 @@ namespace InventarioRepuestos.Migrations
                 {
                     b.HasOne("InventarioRepuestos.Models.Product", "Product")
                         .WithMany("ReferenciasProveedor")
-                        .HasForeignKey("ProductId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("ProductId");
 
                     b.HasOne("InventarioRepuestos.Models.Supplier", "Supplier")
                         .WithMany("Referencias")
@@ -535,6 +566,25 @@ namespace InventarioRepuestos.Migrations
                     b.Navigation("Product");
 
                     b.Navigation("Supplier");
+                });
+
+            modelBuilder.Entity("InventarioRepuestos.Models.SupplierProductReferenceComponent", b =>
+                {
+                    b.HasOne("InventarioRepuestos.Models.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("InventarioRepuestos.Models.SupplierProductReference", "SupplierProductReference")
+                        .WithMany("Componentes")
+                        .HasForeignKey("SupplierProductReferenceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+
+                    b.Navigation("SupplierProductReference");
                 });
 
             modelBuilder.Entity("InventarioRepuestos.Models.Category", b =>
@@ -577,6 +627,11 @@ namespace InventarioRepuestos.Migrations
                     b.Navigation("Ordenes");
 
                     b.Navigation("Referencias");
+                });
+
+            modelBuilder.Entity("InventarioRepuestos.Models.SupplierProductReference", b =>
+                {
+                    b.Navigation("Componentes");
                 });
 #pragma warning restore 612, 618
         }

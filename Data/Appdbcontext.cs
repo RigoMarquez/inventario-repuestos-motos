@@ -13,6 +13,7 @@ namespace InventarioRepuestos.Data
         public DbSet<ProductCompatibility> ProductCompatibilities => Set<ProductCompatibility>();
         public DbSet<Supplier> Suppliers => Set<Supplier>();
         public DbSet<SupplierProductReference> SupplierProductReferences => Set<SupplierProductReference>();
+        public DbSet<SupplierProductReferenceComponent> SupplierProductReferenceComponents => Set<SupplierProductReferenceComponent>();
         public DbSet<PurchaseOrder> PurchaseOrders => Set<PurchaseOrder>();
         public DbSet<PurchaseOrderItem> PurchaseOrderItems => Set<PurchaseOrderItem>();
         public DbSet<InventoryMovement> InventoryMovements => Set<InventoryMovement>();
@@ -61,12 +62,29 @@ namespace InventarioRepuestos.Data
             modelBuilder.Entity<SupplierProductReference>()
                 .HasOne(spr => spr.Product)
                 .WithMany(p => p.ReferenciasProveedor)
-                .HasForeignKey(spr => spr.ProductId);
+                .HasForeignKey(spr => spr.ProductId)
+                .IsRequired(false);   // NUEVO (Fase 1): puede ser un paquete sin producto único
 
             modelBuilder.Entity<SupplierProductReference>()
                 .HasOne(spr => spr.Supplier)
                 .WithMany(s => s.Referencias)
                 .HasForeignKey(spr => spr.SupplierId);
+
+            // NUEVO (Fase 1): componentes del código del proveedor (los "paquetes").
+            // Un mismo producto no puede repetirse dentro de una misma referencia.
+            modelBuilder.Entity<SupplierProductReferenceComponent>()
+                .HasIndex(c => new { c.SupplierProductReferenceId, c.ProductId })
+                .IsUnique();
+
+            modelBuilder.Entity<SupplierProductReferenceComponent>()
+                .HasOne(c => c.SupplierProductReference)
+                .WithMany(r => r.Componentes)
+                .HasForeignKey(c => c.SupplierProductReferenceId);
+
+            modelBuilder.Entity<SupplierProductReferenceComponent>()
+                .HasOne(c => c.Product)
+                .WithMany()
+                .HasForeignKey(c => c.ProductId);
 
             // ----- PurchaseOrder / PurchaseOrderItem -----
             modelBuilder.Entity<PurchaseOrder>()

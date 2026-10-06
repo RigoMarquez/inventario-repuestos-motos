@@ -80,6 +80,11 @@ namespace InventarioRepuestos.Models
         // = (TotalFactura / Cantidad) + prorrateo de Flete/OtrosGastos del PurchaseOrder (si el proveedor no los desglosó por línea).
         // Si el pedido no tiene flete/gastos extra, CostoUnitarioFinal = TotalFactura / Cantidad, sin ningún cálculo adicional.
         public decimal CostoUnitarioFinal { get; set; }
+
+        // NUEVO (Fase 1): "peso" del ítem para repartir el flete/IVA del pedido.
+        // Un ítem normal pesa = Cantidad (comportamiento de siempre). Un ítem que
+        // venga de un paquete (fase 2) puede pesar distinto.
+        public decimal PesoProrrateo { get; set; }
     }
     /*
      Si algo describe "quién es" (una entidad que existe independientemente de cualquier transacción) → va en su propia tabla, una fila 

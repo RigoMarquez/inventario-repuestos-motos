@@ -108,7 +108,18 @@ namespace InventarioRepuestos.Services
                 SupplierId = supplierId,
                 ReferenciaProveedor = referenciaProveedor,
                 UltimoCosto = costoInicial,
-                FechaUltimaCompra = System.DateTime.UtcNow
+                FechaUltimaCompra = System.DateTime.UtcNow,
+                // NUEVO (Fase 1): toda referencia nace con su componente (1 unidad, 100%),
+                // así queda consistente con las referencias migradas.
+                Componentes = new List<SupplierProductReferenceComponent>
+                {
+                    new SupplierProductReferenceComponent
+                    {
+                        ProductId = productId,
+                        UnidadesPorPaquete = 1,
+                        PorcentajeCosto = 100
+                    }
+                }
             });
             _context.SaveChanges();
         }

@@ -50,10 +50,12 @@ namespace InventarioRepuestos.Services
             var proveedor = _context.Suppliers.Find(orden.SupplierId)
                 ?? throw new InvalidOperationException("El proveedor no existe.");
 
-            // 1. Sumar la cantidad total de unidades del pedido, para prorratear
-            decimal cantidadTotalPedido = orden.Items.Sum(i => i.Cantidad);
+            // 1. Sumar el "peso" total del pedido, para prorratear. El peso es
+            //    PesoProrrateo si viene (> 0); si no, la Cantidad (así los ítems
+            //    normales se comportan EXACTAMENTE igual que antes).
+            decimal pesoTotalPedido = orden.Items.Sum(i => i.PesoProrrateo > 0 ? i.PesoProrrateo : i.Cantidad);
 
-            if (cantidadTotalPedido == 0)
+            if (pesoTotalPedido == 0)
                 throw new InvalidOperationException("El pedido no tiene items con cantidad.");
 
             // 2. Decidir qué se prorratea, según la bandera del proveedor
@@ -69,13 +71,16 @@ namespace InventarioRepuestos.Services
             // Si TotalLineaIncluyeIva = true, el IVA ya viene sumado dentro de cada
             // TotalFactura, así que NO se vuelve a prorratear aparte (evita duplicarlo).
 
-            decimal prorrateoUnitario = montoAProrratear / cantidadTotalPedido;
+            decimal prorrateoPorPeso = montoAProrratear / pesoTotalPedido;
 
             // 3. Calcular el CostoUnitarioFinal de cada item, y actualizar cada producto
             foreach (var item in orden.Items)
             {
+                // Peso del ítem (respaldo: Cantidad). Un ítem de paquete puede
+                // absorber una parte distinta del flete que un ítem normal.
+                decimal pesoItem = item.PesoProrrateo > 0 ? item.PesoProrrateo : item.Cantidad;
                 decimal costoBaseUnitario = item.TotalFactura / item.Cantidad;
-                item.CostoUnitarioFinal = costoBaseUnitario + prorrateoUnitario;
+                item.CostoUnitarioFinal = costoBaseUnitario + (prorrateoPorPeso * pesoItem / item.Cantidad);
 
                 var producto = _context.Products.Find(item.ProductId)
                     ?? throw new InvalidOperationException($"El producto {item.ProductId} no existe.");

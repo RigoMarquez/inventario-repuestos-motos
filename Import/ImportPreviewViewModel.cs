@@ -95,9 +95,23 @@ namespace InventarioRepuestos.Import
         // Para el ComboBox de selección manual, cuando una línea no se reconoce sola
         public ObservableCollection<Product> TodosLosProductos { get; }
 
-        // Resumen rápido para mostrar en pantalla: cuántas se reconocieron solas
-        public string ResumenReconocimiento =>
-            $"{Lineas.Count(l => l.Reconocida)} de {Lineas.Count} productos reconocidos automáticamente";
+        // Resumen rápido para mostrar en pantalla: cuántas se reconocieron solas.
+        // NUEVO (Fase 3): si hay líneas con productos inactivos, se agrega el aviso.
+        public string ResumenReconocimiento
+        {
+            get
+            {
+                string baseTexto = $"{Lineas.Count(l => l.Reconocida)} de {Lineas.Count} productos reconocidos automáticamente";
+                int inactivos = LineasConProductosInactivos;
+                return inactivos > 0
+                    ? $"{baseTexto} · ⚠ {inactivos} con producto inactivo"
+                    : baseTexto;
+            }
+        }
+
+        // NUEVO (Fase 3): líneas (reconocidas) que apuntan a algún producto inactivo;
+        // la View lo usa para preguntar antes de confirmar.
+        public int LineasConProductosInactivos => Lineas.Count(l => l.ContieneProductoInactivo);
 
         private string _mensajeResultado = string.Empty;
         public string MensajeResultado
@@ -177,7 +191,7 @@ namespace InventarioRepuestos.Import
                 }
 
                 Lineas = lineasTraducidas;
-                OnPropertyChanged(nameof(ResumenReconocimiento));
+                ActualizarResumen();
                 MensajeResultado = $"Lectura completa. {ResumenReconocimiento}.";
             }
             catch (Exception ex)
@@ -195,6 +209,7 @@ namespace InventarioRepuestos.Import
         public void ActualizarResumen()
         {
             OnPropertyChanged(nameof(ResumenReconocimiento));
+            OnPropertyChanged(nameof(LineasConProductosInactivos));
         }
 
         // NUEVO (Fase 2): recarga los componentes de una línea desde la BD. Se usa

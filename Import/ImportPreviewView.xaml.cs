@@ -60,6 +60,21 @@ namespace InventarioRepuestos.Import
 
         private void BotonConfirmar_Click(object sender, RoutedEventArgs e)
         {
+            // NUEVO (Fase 3): si hay líneas con productos inactivos, avisar antes de
+            // confirmar (sin bloquear). Si el usuario dice No, no se toca nada.
+            int inactivos = _viewModel.LineasConProductosInactivos;
+            if (inactivos > 0)
+            {
+                var respuesta = MessageBox.Show(
+                    $"Hay {inactivos} línea(s) con productos inactivos.\n\n¿Confirmar igual?",
+                    "Productos inactivos",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Warning);
+
+                if (respuesta != MessageBoxResult.Yes)
+                    return;   // se cancela; la vista previa queda intacta
+            }
+
             string usuario = string.IsNullOrWhiteSpace(TxtUsuario.Text) ? "Sin especificar" : TxtUsuario.Text;
             _viewModel.ConfirmarImportacion(usuario);
         }

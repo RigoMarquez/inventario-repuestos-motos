@@ -62,6 +62,7 @@ namespace InventarioRepuestos.Import
                 OnPropertyChanged(nameof(Componentes));
                 OnPropertyChanged(nameof(ComponentesFinales));
                 OnPropertyChanged(nameof(Reconocida));
+                OnPropertyChanged(nameof(ContieneProductoInactivo));
                 OnPropertyChanged(nameof(Estado));
                 OnPropertyChanged(nameof(EsPaquete));
                 OnPropertyChanged(nameof(MostrarComboManual));
@@ -83,6 +84,7 @@ namespace InventarioRepuestos.Import
                 OnPropertyChanged(nameof(ProductoSeleccionadoManual));
                 OnPropertyChanged(nameof(ComponentesFinales));
                 OnPropertyChanged(nameof(Reconocida));
+                OnPropertyChanged(nameof(ContieneProductoInactivo));
                 OnPropertyChanged(nameof(Estado));
             }
         }
@@ -120,8 +122,17 @@ namespace InventarioRepuestos.Import
 
         public bool Reconocida => ComponentesFinales.Count > 0;
 
-        // Texto para mostrar en la columna "Estado" de la tabla
-        public string Estado => Reconocida ? "✓ Reconocido" : "⚠ Necesita revisión";
+        // NUEVO (Fase 3): ¿algún componente final apunta a un producto DESACTIVADO?
+        // Un producto inactivo no se ve en el Catálogo; hay que avisar antes de
+        // sumarle stock (en silencio). Se refleja en la columna "Estado".
+        public bool ContieneProductoInactivo =>
+            ComponentesFinales.Any(c => !c.Producto.Activo);
+
+        // Texto para la columna "Estado" de la tabla (3 valores posibles)
+        public string Estado =>
+            !Reconocida ? "⚠ Necesita revisión"
+            : ContieneProductoInactivo ? "⚠ Producto inactivo"
+            : "✓ Reconocido";
 
         // Solo mostramos "Se expande en" cuando el código DE VERDAD se multiplica
         // o se parte:

@@ -77,7 +77,28 @@
                     </DataGridTextColumn>
                     <DataGridTextColumn Header="Cant." Binding="{Binding Datos.Cantidad}" Width="55" IsReadOnly="True" />
                     <DataGridTextColumn Header="Total" Binding="{Binding Datos.ValorTotal, StringFormat='{}{0:C0}'}" Width="85" IsReadOnly="True" />
-                    <DataGridTextColumn Header="Estado" Binding="{Binding Estado}" Width="120" IsReadOnly="True" />
+                    <!-- NUEVO (Fase 3): Estado con color (verde / naranja / rojo) -->
+                    <DataGridTemplateColumn Header="Estado" Width="135" IsReadOnly="True">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Estado}">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="DarkGreen" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding ContieneProductoInactivo}" Value="True">
+                                                    <Setter Property="Foreground" Value="DarkOrange" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Reconocida}" Value="False">
+                                                    <Setter Property="Foreground" Value="Red" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
 
                     <!-- NUEVO (Fase 2): en qué se expande la línea (paquetes) -->
                     <DataGridTemplateColumn Header="Se expande en" Width="230" IsReadOnly="True">

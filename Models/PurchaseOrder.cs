@@ -52,7 +52,11 @@ namespace InventarioRepuestos.Models
         public decimal SubtotalFactura { get; set; }      // subtotal de la línea, antes de dcto
         public decimal DescuentoFactura { get; set; }      // valor o % de dcto que ya aplicó el proveedor
         public decimal TotalFactura { get; set; }           // total de la línea, según la factura (= CostoUnitarioBase * Cantidad, ya con dcto)
-        public decimal CostoUnitarioFinal { get; set; }  // = TotalFactura / Cantidad + prorrateo de Flete/OtrosGastos/IVA del pedido
+        // Costo real de la unidad = (TotalFactura / Cantidad) * factor, donde
+        // factor = 1 + (Flete + OtrosGastos + IVA si la línea no lo incluye) / suma
+        // de los TotalFactura de las líneas. El reparto es proporcional al VALOR de
+        // la línea, no por unidad.
+        public decimal CostoUnitarioFinal { get; set; }
 
         // NUEVO (Fase 1): "peso" del ítem para repartir el flete/IVA del pedido.
         // Un ítem normal pesa = Cantidad (comportamiento de siempre). Un ítem que

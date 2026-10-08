@@ -198,6 +198,12 @@ namespace InventarioRepuestos.ViewModels
                 return;
             }
 
+            if (TotalFacturaItem <= 0)
+            {
+                MensajeResultado = "El total de la línea debe ser mayor que 0.";
+                return;
+            }
+
             var nuevoItem = new PurchaseOrderItem
             {
                 ProductId = ProductoParaAgregar.Id,

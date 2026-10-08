@@ -50,37 +50,39 @@ namespace InventarioRepuestos.Services
             var proveedor = _context.Suppliers.Find(orden.SupplierId)
                 ?? throw new InvalidOperationException("El proveedor no existe.");
 
-            // 1. Sumar el "peso" total del pedido, para prorratear. El peso es
-            //    PesoProrrateo si viene (> 0); si no, la Cantidad (así los ítems
-            //    normales se comportan EXACTAMENTE igual que antes).
-            decimal pesoTotalPedido = orden.Items.Sum(i => i.PesoProrrateo > 0 ? i.PesoProrrateo : i.Cantidad);
+            // 1. Suma de los totales de línea: es la base del reparto (proporcional al VALOR).
+            decimal sumaTotales = orden.Items.Sum(i => i.TotalFactura);
 
-            if (pesoTotalPedido == 0)
-                throw new InvalidOperationException("El pedido no tiene items con cantidad.");
+            if (sumaTotales == 0)
+                throw new InvalidOperationException("El pedido no tiene totales de línea (TotalFactura).");
 
-            // 2. Decidir qué se prorratea, según la bandera del proveedor
+            // 2. Decidir qué se reparte, según la bandera del proveedor
             //    (esto es exactamente la fórmula que diseñamos con las facturas reales)
             decimal montoAProrratear = orden.Flete + orden.OtrosGastos;
 
             if (!proveedor.TotalLineaIncluyeIva)
             {
                 // El IVA no viene incluido en el TotalFactura de cada línea ->
-                // hay que prorratearlo también, junto con el flete
+                // hay que repartirlo también, junto con el flete
                 montoAProrratear += orden.Impuesto + orden.ImpuestoConsumo;
             }
             // Si TotalLineaIncluyeIva = true, el IVA ya viene sumado dentro de cada
-            // TotalFactura, así que NO se vuelve a prorratear aparte (evita duplicarlo).
+            // TotalFactura, así que NO se vuelve a repartir aparte (evita duplicarlo).
 
-            decimal prorrateoPorPeso = montoAProrratear / pesoTotalPedido;
+            // 3. Reparto PROPORCIONAL AL VALOR de cada línea (no por unidad): así cada
+            //    producto carga el IVA/flete que le corresponde y las líneas baratas no
+            //    se sobrecargan. El factor es 1 cuando no hay nada que repartir (ej. Ayco
+            //    con flete 0 e IVA ya incluido en la línea), y una línea con TotalFactura 0
+            //    queda con costo 0.
+            decimal factor = 1m + montoAProrratear / sumaTotales;
 
-            // 3. Calcular el CostoUnitarioFinal de cada item, y actualizar cada producto
+            // 4. Calcular el CostoUnitarioFinal de cada item, y actualizar cada producto
             foreach (var item in orden.Items)
             {
-                // Peso del ítem (respaldo: Cantidad). Un ítem de paquete puede
-                // absorber una parte distinta del flete que un ítem normal.
-                decimal pesoItem = item.PesoProrrateo > 0 ? item.PesoProrrateo : item.Cantidad;
-                decimal costoBaseUnitario = item.TotalFactura / item.Cantidad;
-                item.CostoUnitarioFinal = costoBaseUnitario + (prorrateoPorPeso * pesoItem / item.Cantidad);
+                if (item.Cantidad == 0)
+                    throw new InvalidOperationException($"El ítem del producto {item.ProductId} tiene cantidad 0.");
+
+                item.CostoUnitarioFinal = (item.TotalFactura / item.Cantidad) * factor;
 
                 var producto = _context.Products.Find(item.ProductId)
                     ?? throw new InvalidOperationException($"El producto {item.ProductId} no existe.");

@@ -283,6 +283,9 @@ namespace InventarioRepuestos.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<decimal>("Descuento")
+                        .HasColumnType("decimal(18,4)");
+
                     b.Property<bool>("EstaAnulada")
                         .HasColumnType("boolean");
 
@@ -297,6 +300,9 @@ namespace InventarioRepuestos.Migrations
 
                     b.Property<string>("NumeroFactura")
                         .HasColumnType("text");
+
+                    b.Property<decimal>("Subtotal")
+                        .HasColumnType("decimal(18,4)");
 
                     b.Property<decimal>("Total")
                         .HasColumnType("decimal(18,4)");

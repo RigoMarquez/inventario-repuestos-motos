@@ -9,6 +9,10 @@ namespace InventarioRepuestos.Models
     // de pago que viste en las 3 facturas reales (efectivo, transferencia, tarjeta).
     public enum FormaPago { Efectivo, Transferencia, Tarjeta }
 
+    // Cómo se ingresó el descuento en la pantalla de venta. En la base de datos
+    // solo se guarda el monto final (Sale.Descuento); esto es para la UI.
+    public enum TipoDescuento { Pesos, Porcentaje }
+
     // Ventas registradas DENTRO del sistema: al confirmar una venta, se genera
     // automáticamente el descuento de stock correspondiente (InventoryMovement tipo Salida),
     // en vez de tener que ir aparte a hacer un ajuste manual.
@@ -17,7 +21,9 @@ namespace InventarioRepuestos.Models
         public int Id { get; set; }
         public DateTime Fecha { get; set; } = DateTime.UtcNow;   // Postgres exige UTC para "timestamp with time zone"
         public string? NumeroFactura { get; set; }
-        public decimal Total { get; set; }
+        public decimal Total { get; set; }        // total NETO que paga el cliente (Subtotal - Descuento)
+        public decimal Subtotal { get; set; }     // suma de las líneas, antes del descuento
+        public decimal Descuento { get; set; }    // monto del descuento en pesos (0 si no hubo)
         public string? Usuario { get; set; }   // quién registró esta venta (antes se buscaba indirectamente en MovimientosGenerados)
 
         public FormaPago FormaPago { get; set; } = FormaPago.Efectivo;
@@ -33,6 +39,16 @@ namespace InventarioRepuestos.Models
         // Solo tiene valor real si TotalEntregado fue diligenciado.
         [System.ComponentModel.DataAnnotations.Schema.NotMapped]
         public decimal Cambio => (TotalEntregado ?? Total) - Total;
+
+        // Propiedades calculadas para el recibo. Si hubo descuento, el recibo
+        // muestra Subtotal, "Descuento: X%" y TOTAL. El monto NO se imprime
+        // (decisión del negocio), pero se guarda en Descuento para auditoría.
+        [System.ComponentModel.DataAnnotations.Schema.NotMapped]
+        public bool TieneDescuento => Descuento > 0;
+
+        [System.ComponentModel.DataAnnotations.Schema.NotMapped]
+        public decimal PorcentajeDescuento =>
+            Subtotal > 0 ? Math.Round(Descuento / Subtotal * 100m, 2, MidpointRounding.AwayFromZero) : 0m;
 
         // Propiedad calculada: para que ReceiptView sepa si debe mostrar la
         // sección de "Recibido/Cambio" (solo aplica a pagos en Efectivo).

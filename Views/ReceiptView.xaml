@@ -96,6 +96,22 @@
             <!-- Totales y pie -->
             <StackPanel Grid.Row="2">
                 <Separator Margin="0,6,0,6" />
+
+                <!-- Si hubo descuento: Subtotal, "Descuento: X%" y TOTAL.
+                     El MONTO del descuento no se imprime (decisión del negocio);
+                     se guarda en la BD para auditoría interna. -->
+                <StackPanel Visibility="{Binding TieneDescuento, Converter={StaticResource BoolToVis}}"
+                            Margin="0,0,0,2">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <TextBlock Text="Subtotal: " FontSize="9" />
+                        <TextBlock Text="{Binding Subtotal, StringFormat='{}{0:C0}'}" FontSize="9" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <TextBlock Text="Descuento: " FontSize="9" />
+                        <TextBlock Text="{Binding PorcentajeDescuento, StringFormat='{}{0:0.##}%'}" FontSize="9" />
+                    </StackPanel>
+                </StackPanel>
+
                 <TextBlock Text="{Binding Total, StringFormat='TOTAL: {0:C0}'}" FontSize="14" FontWeight="Bold" HorizontalAlignment="Right" Margin="0,0,0,4" />
 
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,4">

@@ -36,6 +36,7 @@
                 <DataGridTextColumn Header="N&#176; Factura" Binding="{Binding NumeroFactura}" Width="110" />
                 <DataGridTextColumn Header="Fecha" Binding="{Binding FechaLocal, StringFormat='{}{0:dd/MM/yyyy HH:mm}'}" Width="150" />
                 <DataGridTextColumn Header="Usuario" Binding="{Binding Usuario}" Width="140" />
+                <DataGridTextColumn Header="Descuento" Binding="{Binding Descuento, StringFormat='{}{0:C0}'}" Width="100" />
                 <DataGridTextColumn Header="Total" Binding="{Binding Total, StringFormat='{}{0:C0}'}" Width="120" />
                 <DataGridTextColumn Header="Estado" Binding="{Binding EstadoTexto}" Width="100" />
                 <DataGridTemplateColumn Header="Anular" Width="100">

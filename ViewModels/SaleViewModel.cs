@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Globalization;
 using System.Linq;
 using InventarioRepuestos.Models;
 using InventarioRepuestos.Services;
@@ -70,6 +71,88 @@ namespace InventarioRepuestos.ViewModels
             set { _totalEntregadoTexto = value; OnPropertyChanged(nameof(TotalEntregadoTexto)); }
         }
 
+        // ---------------- DESCUENTO DE LA VENTA ----------------
+
+        // Opciones del ComboBox: "Pesos" y "Porcentaje".
+        public List<TipoDescuento> TiposDescuentoDisponibles { get; } =
+            Enum.GetValues(typeof(TipoDescuento)).Cast<TipoDescuento>().ToList();
+
+        private TipoDescuento _tipoDescuentoSeleccionado = TipoDescuento.Pesos;
+        public TipoDescuento TipoDescuentoSeleccionado
+        {
+            get => _tipoDescuentoSeleccionado;
+            set
+            {
+                if (_tipoDescuentoSeleccionado == value) return;
+
+                _tipoDescuentoSeleccionado = value;
+
+                // Al cambiar de modo se limpia el valor: si no, un "5000" escrito
+                // en pesos se reinterpretaría como 5000%, que no es lo que nadie quiere.
+                DescuentoTexto = string.Empty;
+
+                OnPropertyChanged(nameof(TipoDescuentoSeleccionado));
+                OnPropertyChanged(nameof(EsDescuentoPorcentaje));
+                RecalcularTotales();
+            }
+        }
+
+        public bool EsDescuentoPorcentaje => _tipoDescuentoSeleccionado == TipoDescuento.Porcentaje;
+
+        // Texto en vez de decimal por el mismo motivo que TotalEntregadoTexto:
+        // un TextBox vacío no convierte limpio a decimal. Se parsea al usarlo.
+        private string _descuentoTexto = string.Empty;
+        public string DescuentoTexto
+        {
+            get => _descuentoTexto;
+            set
+            {
+                if (_descuentoTexto == value) return;
+                _descuentoTexto = value;
+                OnPropertyChanged(nameof(DescuentoTexto));
+                RecalcularTotales();
+            }
+        }
+
+        // Null si el texto no es un número válido (se valida al registrar).
+        private decimal? ParsearDescuento()
+        {
+            if (string.IsNullOrWhiteSpace(_descuentoTexto)) return 0m;
+
+            // Aceptamos coma decimal (formato colombiano) y también punto.
+            string texto = _descuentoTexto.Trim().Replace(',', '.');
+            return decimal.TryParse(texto, NumberStyles.Number, CultureInfo.InvariantCulture, out var valor)
+                ? valor
+                : (decimal?)null;
+        }
+
+        public decimal SubtotalVenta => Items.Sum(i => i.Cantidad * i.PrecioUnitario);
+
+        // Monto del descuento en pesos. En modo Porcentaje se recalcula solo
+        // cada vez que cambia el subtotal; en modo Pesos queda fijo.
+        public decimal DescuentoMonto
+        {
+            get
+            {
+                var valor = ParsearDescuento();
+                if (valor is null || valor.Value <= 0) return 0m;
+
+                if (TipoDescuentoSeleccionado == TipoDescuento.Pesos)
+                    return valor.Value;
+
+                return Math.Round(SubtotalVenta * valor.Value / 100m, 0, MidpointRounding.AwayFromZero);
+            }
+        }
+
+        public bool TieneDescuento => DescuentoMonto > 0;
+
+        // Porcentaje que se muestra en pantalla y en el recibo (siempre en %,
+        // aunque el descuento se haya escrito en pesos).
+        public decimal PorcentajeDescuento =>
+            SubtotalVenta > 0
+                ? Math.Round(DescuentoMonto / SubtotalVenta * 100m, 2, MidpointRounding.AwayFromZero)
+                : 0m;
+
         // ---------------- BÚSQUEDA DE PRODUCTO PARA AGREGAR UN ITEM ----------------
 
         private string _textoBusquedaProducto = string.Empty;
@@ -126,9 +209,9 @@ namespace InventarioRepuestos.ViewModels
             set { _items = value; OnPropertyChanged(nameof(Items)); }
         }
 
-        // Propiedad calculada: el total de la venta, sumando lo que ya está en Items.
-        // Se recalcula sola cada vez que Items cambia (ver AgregarItem/QuitarItem).
-        public decimal TotalVenta => Items.Sum(i => i.Cantidad * i.PrecioUnitario);
+        // Propiedad calculada: el total NETO que paga el cliente (subtotal - descuento).
+        // Se recalcula sola cada vez que Items o el descuento cambian.
+        public decimal TotalVenta => SubtotalVenta - DescuentoMonto;
 
         private string _mensajeResultado = string.Empty;
         public string MensajeResultado
@@ -146,6 +229,16 @@ namespace InventarioRepuestos.ViewModels
         }
 
         // ---------------- MÉTODOS ----------------
+
+        // Avisa a la vista que cambiaron todas las cifras calculadas.
+        private void RecalcularTotales()
+        {
+            OnPropertyChanged(nameof(SubtotalVenta));
+            OnPropertyChanged(nameof(DescuentoMonto));
+            OnPropertyChanged(nameof(TieneDescuento));
+            OnPropertyChanged(nameof(PorcentajeDescuento));
+            OnPropertyChanged(nameof(TotalVenta));
+        }
 
         public void BuscarProducto()
         {
@@ -186,7 +279,7 @@ namespace InventarioRepuestos.ViewModels
 
             Items.Add(nuevoItem);
             EngancharItem(nuevoItem);   // NUEVO: escuchar cambios de cantidad de este item
-            OnPropertyChanged(nameof(TotalVenta));   // TotalVenta es calculada, hay que avisar su cambio a mano
+            RecalcularTotales();   // Subtotal, descuento y total son calculados
 
             ProductoParaAgregar = null;
             CantidadItem = 0;
@@ -199,7 +292,7 @@ namespace InventarioRepuestos.ViewModels
         {
             DesengancharItem(item);   // NUEVO: dejar de escuchar este item
             Items.Remove(item);
-            OnPropertyChanged(nameof(TotalVenta));
+            RecalcularTotales();
         }
 
         // ---- NUEVO: edición directa de la cantidad en "Productos en esta venta" ----
@@ -223,7 +316,7 @@ namespace InventarioRepuestos.ViewModels
             // el total cambió (no volvemos a validar).
             if (_ajustandoCantidad)
             {
-                OnPropertyChanged(nameof(TotalVenta));
+                RecalcularTotales();
                 return;
             }
 
@@ -262,7 +355,7 @@ namespace InventarioRepuestos.ViewModels
                 _ajustandoCantidad = false;
             }
 
-            OnPropertyChanged(nameof(TotalVenta));
+            RecalcularTotales();
         }
 
         // NUEVO: se usa cuando la venta se abre desde el botón "Vender" del
@@ -305,7 +398,7 @@ namespace InventarioRepuestos.ViewModels
                 EngancharItem(nuevoItem);   // NUEVO: escuchar cambios de cantidad de este item
             }
 
-            OnPropertyChanged(nameof(TotalVenta));
+            RecalcularTotales();
         }
 
         public void RegistrarVenta(string usuario)
@@ -321,6 +414,44 @@ namespace InventarioRepuestos.ViewModels
             if (string.IsNullOrWhiteSpace(usuario))
             {
                 MensajeResultado = "Escribe quién atiende la venta (campo Usuario).";
+                EsError = true;
+                return;
+            }
+
+            // Validar el descuento antes de tocar el total o el stock.
+            var descuentoIngresado = ParsearDescuento();
+            if (descuentoIngresado is null)
+            {
+                MensajeResultado = "El descuento no es un número válido.";
+                EsError = true;
+                return;
+            }
+
+            if (descuentoIngresado.Value < 0)
+            {
+                MensajeResultado = "El descuento no puede ser negativo.";
+                EsError = true;
+                return;
+            }
+
+            if (TipoDescuentoSeleccionado == TipoDescuento.Pesos &&
+                descuentoIngresado.Value != decimal.Truncate(descuentoIngresado.Value))
+            {
+                MensajeResultado = "El descuento en pesos debe ser un número entero.";
+                EsError = true;
+                return;
+            }
+
+            if (TipoDescuentoSeleccionado == TipoDescuento.Porcentaje && descuentoIngresado.Value >= 100m)
+            {
+                MensajeResultado = "El descuento en porcentaje debe ser menor que 100%.";
+                EsError = true;
+                return;
+            }
+
+            if (DescuentoMonto > 0 && DescuentoMonto >= SubtotalVenta)
+            {
+                MensajeResultado = "El descuento debe ser menor que el subtotal de la venta.";
                 EsError = true;
                 return;
             }
@@ -360,6 +491,7 @@ namespace InventarioRepuestos.ViewModels
             var venta = new Sale
             {
                 Items = Items.ToList(),
+                Descuento = DescuentoMonto,
                 FormaPago = FormaPagoSeleccionada,
                 TotalEntregado = totalEntregado
             };
@@ -367,7 +499,9 @@ namespace InventarioRepuestos.ViewModels
             try
             {
                 _saleService.RegistrarVenta(venta, usuario);
-                MensajeResultado = $"Venta registrada correctamente. N° {venta.NumeroFactura}. Total: {venta.Total:C0}";
+                MensajeResultado = venta.Descuento > 0
+                    ? $"Venta registrada correctamente. N° {venta.NumeroFactura}. Total: {venta.Total:C0} (descuento {venta.PorcentajeDescuento:0.##}%)"
+                    : $"Venta registrada correctamente. N° {venta.NumeroFactura}. Total: {venta.Total:C0}";
                 EsError = false;
 
                 // Guardamos la referencia ANTES de vaciar Items - el code-behind
@@ -375,9 +509,11 @@ namespace InventarioRepuestos.ViewModels
                 UltimaVentaRegistrada = venta;
 
                 Items = new ObservableCollection<SaleItem>();
-                OnPropertyChanged(nameof(TotalVenta));
+                RecalcularTotales();
                 TotalEntregadoTexto = string.Empty;
                 FormaPagoSeleccionada = FormaPago.Efectivo;
+                DescuentoTexto = string.Empty;
+                TipoDescuentoSeleccionado = TipoDescuento.Pesos;
             }
             catch (Exception ex)
             {

@@ -26,6 +26,7 @@ namespace InventarioRepuestos.Views
             // (ver los filtros más abajo).
             DataObject.AddPastingHandler(TxtUsuario, TxtUsuario_OnPaste);
             DataObject.AddPastingHandler(TxtRecibido, TxtRecibido_OnPaste);
+            DataObject.AddPastingHandler(TxtDescuento, TxtDescuento_OnPaste);
         }
 
         // ---- NUEVO: una sola ventana de venta a la vez ----
@@ -111,6 +112,9 @@ namespace InventarioRepuestos.Views
         // Recibido: solo números (pesos enteros, sin puntos ni comas).
         private static readonly Regex PatronSoloNumeros = new(@"^[0-9]+$");
 
+        // Descuento en porcentaje: números y, como máximo, una coma decimal.
+        private static readonly Regex PatronPorcentaje = new(@"^[0-9]*,?[0-9]*$");
+
         private void TxtUsuario_PreviewTextInput(object sender, TextCompositionEventArgs e)
         {
             e.Handled = !PatronSoloLetras.IsMatch(e.Text);
@@ -119,6 +123,20 @@ namespace InventarioRepuestos.Views
         private void TxtRecibido_PreviewTextInput(object sender, TextCompositionEventArgs e)
         {
             e.Handled = !PatronSoloNumeros.IsMatch(e.Text);
+        }
+
+        // En Pesos solo enteros; en Porcentaje se permite una coma decimal.
+        private void TxtDescuento_PreviewTextInput(object sender, TextCompositionEventArgs e)
+        {
+            if (_viewModel.TipoDescuentoSeleccionado == TipoDescuento.Porcentaje)
+            {
+                var texto = ((TextBox)sender).Text + e.Text;
+                e.Handled = !PatronPorcentaje.IsMatch(texto);
+            }
+            else
+            {
+                e.Handled = !PatronSoloNumeros.IsMatch(e.Text);
+            }
         }
 
         private void TxtUsuario_OnPaste(object sender, DataObjectPastingEventArgs e)
@@ -137,6 +155,22 @@ namespace InventarioRepuestos.Views
             {
                 e.CancelCommand();
             }
+        }
+
+        private void TxtDescuento_OnPaste(object sender, DataObjectPastingEventArgs e)
+        {
+            if (!e.DataObject.GetDataPresent(typeof(string)))
+            {
+                e.CancelCommand();
+                return;
+            }
+
+            var texto = (string)e.DataObject.GetData(typeof(string));
+            bool valido = _viewModel.TipoDescuentoSeleccionado == TipoDescuento.Porcentaje
+                ? PatronPorcentaje.IsMatch(texto)
+                : PatronSoloNumeros.IsMatch(texto);
+
+            if (!valido) e.CancelCommand();
         }
     }
 }

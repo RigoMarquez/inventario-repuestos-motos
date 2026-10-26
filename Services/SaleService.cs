@@ -58,9 +58,18 @@ namespace InventarioRepuestos.Services
                 venta.MovimientosGenerados.Add(movimiento);
             }
 
-            // El total se calcula aquí mismo, para que nunca dependa de que quien
-            // construyó el objeto Sale lo haya sumado bien a mano.
-            venta.Total = venta.Items.Sum(i => i.Cantidad * i.PrecioUnitario);
+            // El subtotal y el total se calculan aquí mismo, para que nunca
+            // dependan de que quien construyó el objeto Sale los haya sumado
+            // bien a mano. El Total SIEMPRE es neto: Subtotal - Descuento.
+            venta.Subtotal = venta.Items.Sum(i => i.Cantidad * i.PrecioUnitario);
+
+            if (venta.Descuento < 0)
+                throw new InvalidOperationException("El descuento no puede ser negativo.");
+
+            if (venta.Descuento > 0 && venta.Descuento >= venta.Subtotal)
+                throw new InvalidOperationException("El descuento debe ser menor que el subtotal de la venta.");
+
+            venta.Total = venta.Subtotal - venta.Descuento;
 
             // Guardar la venta y los cambios en el stock
             _context.Sales.Add(venta);

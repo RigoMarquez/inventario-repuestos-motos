@@ -62,7 +62,7 @@
                 </DataGrid.Columns>
             </DataGrid>
 
-            <!-- NUEVO: filtro de texto para el modelo a agregar, filtra en
+            <!-- Filtro de texto para el modelo a agregar, filtra en
                  tiempo real mientras escribes (sin necesitar botón "Buscar") -->
             <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                 <TextBlock Text="Filtrar:" Width="110" VerticalAlignment="Center" />

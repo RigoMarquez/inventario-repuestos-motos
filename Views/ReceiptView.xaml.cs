@@ -13,6 +13,11 @@ namespace InventarioRepuestos.Views
         {
             InitializeComponent();
             DataContext = venta;
+
+            // Datos del negocio: se leen de appsettings.json (no versionado).
+            TxtNegocioNombre.Text = App.NombreNegocio;
+            TxtNegocioDireccion.Text = App.DireccionNegocio;
+            TxtNegocioTelefono.Text = $"Tel: {App.TelefonoNegocio}";
         }
 
         // Imprime todo lo que hay dentro del Grid raíz, tal como se ve en pantalla.

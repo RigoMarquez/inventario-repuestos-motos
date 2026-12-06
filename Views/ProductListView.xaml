@@ -22,7 +22,7 @@
                       SelectedItem="{Binding CategoriaSeleccionada}"
                       SelectionChanged="ComboCategoria_SelectionChanged"
                       Width="150" />
-            <!-- NUEVO: filtro por marca, mismo patrón que el de categoría -->
+            <!-- Filtro por marca, mismo patrón que el de categoría -->
             <TextBlock Text="Marca:" VerticalAlignment="Center" Margin="20,0,10,0" />
             <ComboBox ItemsSource="{Binding Marcas}"
                       SelectedItem="{Binding MarcaSeleccionada}"
@@ -41,11 +41,11 @@
                     </DataGridTextColumn.ElementStyle>
                 </DataGridTextColumn>
                 <DataGridTextColumn Header="Marca" Binding="{Binding Marca}" Width="110" />
-                <!-- NUEVO: columna de categoría, visible en la tabla -->
+                <!-- Columna de categoría, visible en la tabla -->
                 <DataGridTextColumn Header="Categoría" Binding="{Binding Category.Nombre}" Width="130" />
                 <DataGridTextColumn Header="Precio" Binding="{Binding PrecioVenta, StringFormat='{}{0:C0}'}" Width="110" />
-                <DataGridTextColumn Header="Stock" Binding="{Binding StockActual}" Width="70" />
-                <!-- NUEVO: botón de compatibilidad, con el conteo real de modelos -->
+                <DataGridTextColumn Header="Stock" Binding="{Binding StockActual, StringFormat='{}{0:0.##}'}" Width="70" />
+                <!-- Botón de compatibilidad, con el conteo real de modelos -->
                 <DataGridTemplateColumn Header="Compatibilidad" Width="130">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
@@ -53,7 +53,7 @@
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <!-- NUEVO: manda este producto directo a "Registrar Venta",
+                <!-- Manda este producto directo a "Registrar Venta",
                      ya precargado en "Productos en esta venta" (cantidad 1 y
                      su precio de venta por defecto). -->
                 <DataGridTemplateColumn Header="Vender" Width="80">

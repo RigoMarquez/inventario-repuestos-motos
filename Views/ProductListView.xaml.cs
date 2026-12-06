@@ -26,7 +26,7 @@ namespace InventarioRepuestos.Views
         {
             _viewModel.Buscar();
         }
-        // NUEVO: mismo patrón, pero para el filtro de marca.
+        // Mismo patrón, pero para el filtro de marca.
         private void ComboMarca_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             _viewModel.Buscar();
@@ -45,7 +45,7 @@ namespace InventarioRepuestos.Views
             new CompatibilityManagementView(producto).Show();
         }
 
-        // NUEVO: manda el producto de esta fila a "Registrar Venta" ya precargado
+        // Manda el producto de esta fila a "Registrar Venta" ya precargado
         // en "Productos en esta venta" (cantidad 1 y su precio de venta por
         // defecto). SaleView.Mostrar reutiliza la ventana abierta si ya hay una
         // (y le acumula el producto), o crea una nueva si no hay ninguna.

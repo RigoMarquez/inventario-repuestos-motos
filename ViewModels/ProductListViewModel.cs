@@ -14,7 +14,7 @@ namespace InventarioRepuestos.ViewModels
             _productService = productService;
             _categoryService = categoryService;
 
-            // NUEVO: agregamos una opción "señuelo" al principio de la lista,
+            // Agregamos una opción "comodín" al principio de la lista,
             // con Id=-1 (que nunca existe de verdad en la base de datos, mismo
             // truco que ya usamos en CategoryManagementViewModel para "sin padre").
             // Sin esto, una vez elegías una categoría real, no había forma de
@@ -30,9 +30,9 @@ namespace InventarioRepuestos.ViewModels
             // arranque en blanco - visualmente confirma "sin filtro activo".
             CategoriaSeleccionada = todasLasCategorias;
 
-            // NUEVO: mismo patrón "señuelo" para el filtro de Marca, pero como
+            // Mismo patrón "comodín" para el filtro de Marca, pero como
             // Marca es solo texto (no una entidad con Id como Category), el
-            // señuelo es simplemente el string "(Todas las marcas)" - no hace
+            // comodín es simplemente el string "(Todas las marcas)" - no hace
             // falta ningún Id=-1 aquí, con string.Empty comparado por igualdad
             // de texto es suficiente para distinguirlo de una marca real.
             const string TODAS_LAS_MARCAS = "(Todas las marcas)";
@@ -46,7 +46,7 @@ namespace InventarioRepuestos.ViewModels
             // (sin esperar a que el usuario escriba algo primero)
             Resultados = new ObservableCollection<Product>(_productService.ObtenerTodos());
         }
-        // ---------------- PROPIEDADES CON "CAMPANITA" ----------------
+        // ---------------- PROPIEDADES CON INotifyPropertyChanged ----------------
         private string _textoBusqueda = string.Empty;
         public string TextoBusqueda
         {
@@ -57,11 +57,11 @@ namespace InventarioRepuestos.ViewModels
                 OnPropertyChanged(nameof(TextoBusqueda));
             }
         }
-        // Lista de categorías para el ComboBox de filtro - no necesita campanita
+        // Lista de categorías para el ComboBox de filtro - no necesita notificar cambios
         // propia porque se carga una sola vez al abrir y no vuelve a cambiar.
         public ObservableCollection<Category> Categorias { get; }
         // La categoría que el usuario eligió en el ComboBox para filtrar.
-        // Si es null, o si es el señuelo (Id=-1), significa "todas las
+        // Si es null, o si es el comodín (Id=-1), significa "todas las
         // categorías" (sin filtrar por esto) - ver la lógica en Buscar().
         private Category? _categoriaSeleccionada;
         public Category? CategoriaSeleccionada
@@ -74,8 +74,8 @@ namespace InventarioRepuestos.ViewModels
             }
         }
 
-        // NUEVO: lista de marcas para el ComboBox de filtro - mismo patrón
-        // que Categorias, no necesita campanita propia.
+        // Lista de marcas para el ComboBox de filtro - mismo patrón
+        // que Categorias, no necesita notificar cambios por sí sola.
         public ObservableCollection<string> Marcas { get; }
 
         // La marca que el usuario eligió para filtrar. Si es "(Todas las
@@ -92,7 +92,7 @@ namespace InventarioRepuestos.ViewModels
         }
 
         // ObservableCollection en vez de List: esta versión especial de lista
-        // YA TIENE su propia "campanita" incorporada para cuando se agregan o
+        // YA notifica sus cambios por sí sola para cuando se agregan o
         // quitan elementos (List normal no avisa cambios, ObservableCollection sí).
         // Por eso la usamos para listas que se muestran en pantalla (ej. ListBox).
         private ObservableCollection<Product> _resultados = new();
@@ -111,9 +111,9 @@ namespace InventarioRepuestos.ViewModels
         // se hace en el code-behind de la View, como vimos con BotonCumplirAnios_Click).
         //
         // Combina los TRES filtros: si hay texto escrito, filtra por nombre;
-        // si además hay una categoría REAL elegida (ni null, ni el señuelo
+        // si además hay una categoría REAL elegida (ni null, ni el comodín
         // Id=-1), filtra también por eso; y si además hay una marca REAL
-        // elegida (no el señuelo de texto), filtra también por eso encima.
+        // elegida (no el comodín de texto), filtra también por eso encima.
         public void Buscar()
         {
             var encontrados = string.IsNullOrWhiteSpace(TextoBusqueda)
@@ -128,7 +128,7 @@ namespace InventarioRepuestos.ViewModels
 
             Resultados = new ObservableCollection<Product>(encontrados);
         }
-        // ---------------- INotifyPropertyChanged - la "campanita" ----------------
+        // ---------------- INotifyPropertyChanged - la INotifyPropertyChanged ----------------
         public event PropertyChangedEventHandler? PropertyChanged;
         protected void OnPropertyChanged(string nombrePropiedad)
         {

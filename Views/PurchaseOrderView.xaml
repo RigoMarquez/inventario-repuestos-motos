@@ -93,7 +93,7 @@
             <UniformGrid Columns="3" Rows="2">
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                     <TextBlock Text="Cantidad:" Width="100" VerticalAlignment="Center" />
-                    <TextBox Text="{Binding CantidadItem, UpdateSourceTrigger=PropertyChanged}" Width="120" Padding="3" />
+                    <TextBox Text="{Binding CantidadItem, UpdateSourceTrigger=PropertyChanged, StringFormat='{}{0:0.##}'}" Width="120" Padding="3" />
                 </StackPanel>
 
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
@@ -136,7 +136,7 @@
                             <Style TargetType="TextBlock" BasedOn="{StaticResource CeldaConWrap}" />
                         </DataGridTextColumn.ElementStyle>
                     </DataGridTextColumn>
-                    <DataGridTextColumn Header="Cantidad" Binding="{Binding Cantidad}" Width="80" />
+                    <DataGridTextColumn Header="Cantidad" Binding="{Binding Cantidad, StringFormat='{}{0:0.##}'}" Width="80" />
                     <DataGridTextColumn Header="Total Factura" Binding="{Binding TotalFactura, StringFormat='{}{0:C0}'}" Width="120" />
                     <DataGridTemplateColumn Header="Quitar" Width="80">
                         <DataGridTemplateColumn.CellTemplate>

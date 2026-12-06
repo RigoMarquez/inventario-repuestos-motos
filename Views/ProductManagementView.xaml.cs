@@ -37,7 +37,7 @@ namespace InventarioRepuestos.Views
         {
             _viewModel.Buscar();
         }
-        // NUEVO: abre "Gestión de Compatibilidad" con el producto de esta fila
+        // Abre "Gestión de Compatibilidad" con el producto de esta fila
         // ya preseleccionado, exactamente el mismo patrón que ya usamos en
         // ProductListView.xaml.cs (el DataContext del botón, dentro de una fila
         // del DataGrid, es automáticamente el objeto de esa fila - un Product).

@@ -74,7 +74,7 @@ namespace InventarioRepuestos.ViewModels
         private void CargarOpcionesDePadre()
         {
             // En vez de "null" puro (que se vería en blanco en el ComboBox),
-            // usamos una categoría "señuelo" con Id=-1 y un texto explicativo.
+            // usamos una categoría "comodín" con Id=-1 y un texto explicativo.
             // Id=-1 nunca existe de verdad en la base de datos, así que es seguro
             // usarlo como marcador de "sin padre" sin chocar con ningún registro real.
             var sinPadre = new Category { Id = -1, Nombre = "(Ninguna - Categoría raíz)" };
@@ -96,7 +96,7 @@ namespace InventarioRepuestos.ViewModels
 
             Nombre = CategoriaSeleccionada.Nombre;
             // Buscamos, dentro de las opciones ya cargadas, cuál corresponde al padre actual.
-            // Si no tiene padre, seleccionamos el señuelo "(Ninguna - Categoría raíz)" (Id=-1).
+            // Si no tiene padre, seleccionamos el comodín "(Ninguna - Categoría raíz)" (Id=-1).
             PadreSeleccionado = CategoriaSeleccionada.ParentId is null
                 ? System.Linq.Enumerable.FirstOrDefault(OpcionesDePadre, c => c?.Id == -1)
                 : System.Linq.Enumerable.FirstOrDefault(OpcionesDePadre, c => c?.Id == CategoriaSeleccionada.ParentId);
@@ -117,7 +117,7 @@ namespace InventarioRepuestos.ViewModels
                 return;
             }
 
-            // El señuelo "(Ninguna - Categoría raíz)" tiene Id=-1; si el usuario lo
+            // El comodín "(Ninguna - Categoría raíz)" tiene Id=-1; si el usuario lo
             // eligió, el ParentId real que se guarda es null (sin padre).
             int? parentIdReal = (PadreSeleccionado is null || PadreSeleccionado.Id == -1)
                 ? null

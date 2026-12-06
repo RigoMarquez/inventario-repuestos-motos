@@ -91,7 +91,7 @@ namespace InventarioRepuestos.Services
                                     && spr.ReferenciaProveedor == referenciaProveedor);
         }
 
-        // ---------------- COMPONENTES / PAQUETES (Fase 2) ----------------
+        // ---------------- COMPONENTES / PAQUETES  ----------------
 
         // Componentes de un código del proveedor:
         // - Si la referencia TIENE componentes -> esos (es un paquete).
@@ -191,7 +191,7 @@ namespace InventarioRepuestos.Services
                 ReferenciaProveedor = referenciaProveedor,
                 UltimoCosto = costoInicial,
                 FechaUltimaCompra = System.DateTime.UtcNow,
-                // NUEVO (Fase 1): toda referencia nace con su componente (1 unidad, 100%),
+                // Toda referencia nace con su componente (1 unidad, 100%),
                 // así queda consistente con las referencias migradas.
                 Componentes = new List<SupplierProductReferenceComponent>
                 {

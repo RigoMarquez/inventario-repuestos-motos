@@ -21,7 +21,7 @@ namespace InventarioRepuestos.ViewModels
             ResultadosBusqueda = new ObservableCollection<Product>(_productService.ObtenerTodos());
         }
 
-        // ---------------- PROPIEDADES CON "CAMPANITA" ----------------
+        // ---------------- PROPIEDADES CON INotifyPropertyChanged ----------------
 
         private string _textoBusqueda = string.Empty;
         public string TextoBusqueda
@@ -59,7 +59,7 @@ namespace InventarioRepuestos.ViewModels
             set { _cantidadAjuste = value; OnPropertyChanged(nameof(CantidadAjuste)); }
         }
 
-        // NUEVO: opcional - solo se usa si el usuario SÍ conoce el costo de las
+        // Opcional - solo se usa si el usuario SÍ conoce el costo de las
         // unidades que está agregando (ej. "sé que esta unidad costó $X").
         // Si queda vacío, InventoryService NO toca el CostoPromedio - es la opción
         // más segura, porque asumir $0 siempre distorsiona el promedio hacia abajo.
@@ -101,7 +101,7 @@ namespace InventarioRepuestos.ViewModels
         public string StockActualTexto =>
             ProductoSeleccionado is null
                 ? "Selecciona un producto"
-                : $"Stock actual: {ProductoSeleccionado.StockActual} | Costo Promedio: {ProductoSeleccionado.CostoPromedio:C0}";
+                : $"Stock actual: {ProductoSeleccionado.StockActual:0.##} | Costo Promedio: {ProductoSeleccionado.CostoPromedio:C0}";
 
         // ---------------- MÉTODOS ----------------
 

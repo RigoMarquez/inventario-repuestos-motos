@@ -19,6 +19,13 @@ namespace InventarioRepuestos
         // archivo cada vez.
         public static IConfiguration Configuracion { get; private set; } = null!;
 
+        // Datos del negocio que salen en el recibo. Se leen de appsettings.json
+        // (archivo local, excluido de Git) para no publicar la dirección ni el
+        // teléfono reales. Si faltan, se usan valores genéricos.
+        public static string NombreNegocio => Configuracion?["Negocio:Nombre"] ?? "Mi Negocio";
+        public static string DireccionNegocio => Configuracion?["Negocio:Direccion"] ?? "Dirección de ejemplo";
+        public static string TelefonoNegocio => Configuracion?["Negocio:Telefono"] ?? "000 000 0000";
+
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);

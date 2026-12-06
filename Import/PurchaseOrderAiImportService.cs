@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace InventarioRepuestos.Import
 {
-    // NUEVO: un modelo de moto sugerido por la IA a partir de la descripción
+    // Un modelo de moto sugerido por la IA a partir de la descripción
     // (ej. de "AKT125TT/150/235/CBZ160" extraería varias filas como esta).
     // Es solo texto (Marca/Modelo), no está conectado todavía a ningún
     // MotorcycleModel real de la base de datos - esa conexión se hace después,
@@ -32,7 +32,7 @@ namespace InventarioRepuestos.Import
         public decimal PrecioUnitarioConDto { get; set; }
         public decimal ValorTotal { get; set; }
 
-        // NUEVO: los modelos de moto que la IA cree que son compatibles,
+        // Los modelos de moto que la IA cree que son compatibles,
         // según lo que detectó en la Descripcion. Puede venir vacía, si la
         // descripción no menciona ningún modelo reconocible - en ese caso,
         // el usuario los agrega a mano, igual que hace hoy en "Compatibilidad".
@@ -69,7 +69,7 @@ namespace InventarioRepuestos.Import
 
             // El "prompt": le decimos a la IA EXACTAMENTE qué forma de JSON
             // queremos de vuelta, para no tener que adivinar cómo interpretarlo.
-            // AGREGADO: le pedimos también que identifique los modelos de moto
+            // Le pedimos también que identifique los modelos de moto
             // compatibles mencionados dentro de la descripción de cada producto
             // (ej. "AKT125TT/150/235/CBZ160/VIVA115/BEST125" -> varias filas
             // separadas de marca+modelo). Si no logra identificar ninguno con

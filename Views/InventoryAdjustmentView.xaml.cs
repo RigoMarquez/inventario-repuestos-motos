@@ -29,11 +29,11 @@ namespace InventarioRepuestos.Views
             _viewModel.RegistrarAjuste(usuario);
         }
 
-        // Los RadioButton no tienen "campanita" propia hacia el ViewModel como
+        // Los RadioButton no tienen INotifyPropertyChanged propia hacia el ViewModel como
         // los TextBox, así que aquí, con el mismo patrón de siempre (manejar el
         // evento), le avisamos manualmente al ViewModel cuál quedó seleccionado.
         //
-        // OJO: como RadioSumar tiene IsChecked="True" en el XAML, WPF dispara
+        // Como RadioSumar tiene IsChecked="True" en el XAML, WPF dispara
         // este evento Checked DURANTE InitializeComponent() - es decir, ANTES
         // de que el constructor llegue a crear _viewModel. Por eso el chequeo
         // "is not null": evita el NullReferenceException en ese primer disparo,

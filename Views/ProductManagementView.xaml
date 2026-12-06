@@ -61,7 +61,7 @@
                     </DataGridTextColumn>
                     <DataGridTextColumn Header="Marca" Binding="{Binding Marca}" Width="80" />
                     <DataGridTextColumn Header="Categoría" Binding="{Binding Category.Nombre}" Width="120" />
-                    <DataGridTextColumn Header="Stock" Binding="{Binding StockActual}" Width="55" />
+                    <DataGridTextColumn Header="Stock" Binding="{Binding StockActual, StringFormat='{}{0:0.##}'}" Width="55" />
                     <DataGridTextColumn Header="Costo" Binding="{Binding CostoPromedio, StringFormat='{}{0:C0}'}" Width="85" />
                     <DataGridTextColumn Header="Precio" Binding="{Binding PrecioVenta, StringFormat='{}{0:C0}'}" Width="85" />
                     <DataGridTextColumn Header="Margen" Binding="{Binding Margen, StringFormat='{}{0:P0}'}" Width="65" />
@@ -115,10 +115,10 @@
 
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                     <TextBlock Text="Precio Venta:" Width="90" VerticalAlignment="Center" />
-                    <TextBox Text="{Binding PrecioVenta, UpdateSourceTrigger=PropertyChanged}" Width="120" Padding="4" />
+                    <TextBox Text="{Binding PrecioVenta, UpdateSourceTrigger=PropertyChanged, StringFormat='{}{0:0.##}'}" Width="120" Padding="4" />
 
                     <TextBlock Text="Stock Mínimo:" Width="90" VerticalAlignment="Center" Margin="20,0,0,0" />
-                    <TextBox Text="{Binding StockMinimo, UpdateSourceTrigger=PropertyChanged}" Width="120" Padding="4" />
+                    <TextBox Text="{Binding StockMinimo, UpdateSourceTrigger=PropertyChanged, StringFormat='{}{0:0.##}'}" Width="120" Padding="4" />
                 </StackPanel>
 
                 <CheckBox Content="Activo" IsChecked="{Binding Activo}" Margin="0,0,0,15" />

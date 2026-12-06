@@ -18,7 +18,7 @@ namespace InventarioRepuestos.ViewModels
 
             TodosLosModelos = new ObservableCollection<MotorcycleModel>(_motorcycleModelService.ObtenerTodos());
 
-            // NUEVO: al abrir, la lista filtrada empieza igual a la lista
+            // Al abrir, la lista filtrada empieza igual a la lista
             // completa (sin ningún filtro escrito todavía).
             ModelosFiltrados = new ObservableCollection<MotorcycleModel>(TodosLosModelos);
 
@@ -71,7 +71,7 @@ namespace InventarioRepuestos.ViewModels
         // que el usuario va escribiendo.
         public ObservableCollection<MotorcycleModel> TodosLosModelos { get; private set; }
 
-        // NUEVO: texto que el usuario escribe para filtrar la lista de modelos,
+        // Texto que el usuario escribe para filtrar la lista de modelos,
         // en tiempo real, sin necesitar botón de "Buscar" (a diferencia de la
         // búsqueda de productos, aquí la lista es chica y filtrar al instante
         // es más rápido que forzar un clic extra cada vez).
@@ -87,7 +87,7 @@ namespace InventarioRepuestos.ViewModels
             }
         }
 
-        // NUEVO: la lista YA filtrada, a la que el ComboBox del XAML se conecta.
+        // La lista YA filtrada, a la que el ComboBox del XAML se conecta.
         private ObservableCollection<MotorcycleModel> _modelosFiltrados = new();
         public ObservableCollection<MotorcycleModel> ModelosFiltrados
         {
@@ -133,7 +133,7 @@ namespace InventarioRepuestos.ViewModels
             ResultadosBusquedaProducto = new ObservableCollection<Product>(encontrados);
         }
 
-        // NUEVO: filtra TodosLosModelos según TextoFiltroModelo, buscando
+        // Filtra TodosLosModelos según TextoFiltroModelo, buscando
         // coincidencias en NombreCompleto (Marca + Modelo juntos) sin
         // distinguir mayúsculas/minúsculas. Si el texto está vacío, muestra
         // la lista completa - igual patrón que ya usamos con productos.
@@ -152,7 +152,7 @@ namespace InventarioRepuestos.ViewModels
             ModelosFiltrados = new ObservableCollection<MotorcycleModel>(encontrados);
         }
 
-        // NUEVO: se usa cuando esta pantalla se abre desde el botón de
+        // Se usa cuando esta pantalla se abre desde el botón de
         // Compatibilidad del Catálogo, en vez de arrancar vacía como siempre.
         // Solo asigna ProductoSeleccionado - su propio setter ya se encarga
         // de disparar CargarCompatibilidadesActuales() automáticamente,
@@ -215,7 +215,7 @@ namespace InventarioRepuestos.ViewModels
             TodosLosModelos = new ObservableCollection<MotorcycleModel>(_motorcycleModelService.ObtenerTodos());
             OnPropertyChanged(nameof(TodosLosModelos));
 
-            // NUEVO: refrescamos también la lista filtrada, para que el
+            // Refrescamos también la lista filtrada, para que el
             // modelo recién creado aparezca de inmediato en el ComboBox
             // (respetando el filtro de texto que hubiera en ese momento).
             FiltrarModelos();

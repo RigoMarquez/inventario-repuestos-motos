@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace InventarioRepuestos.Models
 {
-    // NUEVO (Fase 1 de "paquetes en las referencias de proveedor"):
+    // Componentes de un código de proveedor que representa un paquete:
     // un COMPONENTE es una de las piezas que trae un código del proveedor.
     // Ej. la caja de carcasas trae 2 componentes (velocímetro y farola).
     // Las referencias "normales" (1 producto, 1 unidad) tendrán 1 solo componente.

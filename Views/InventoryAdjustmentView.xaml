@@ -36,7 +36,7 @@
                     </DataGridTextColumn.ElementStyle>
                 </DataGridTextColumn>
                 <DataGridTextColumn Header="Marca" Binding="{Binding Marca}" Width="120" />
-                <DataGridTextColumn Header="Stock" Binding="{Binding StockActual}" Width="80" />
+                <DataGridTextColumn Header="Stock" Binding="{Binding StockActual, StringFormat='{}{0:0.##}'}" Width="80" />
             </DataGrid.Columns>
         </DataGrid>
         <StackPanel Grid.Row="3">

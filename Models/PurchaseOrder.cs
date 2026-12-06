@@ -58,9 +58,9 @@ namespace InventarioRepuestos.Models
         // la línea, no por unidad.
         public decimal CostoUnitarioFinal { get; set; }
 
-        // NUEVO (Fase 1): "peso" del ítem para repartir el flete/IVA del pedido.
+        // "peso" del ítem para repartir el flete/IVA del pedido.
         // Un ítem normal pesa = Cantidad (comportamiento de siempre). Un ítem que
-        // venga de un paquete (fase 2) puede pesar distinto.
+        // venga de un paquete  puede pesar distinto.
         public decimal PesoProrrateo { get; set; }
     }
 }

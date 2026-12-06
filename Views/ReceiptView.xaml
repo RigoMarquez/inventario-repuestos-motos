@@ -27,9 +27,9 @@
 
             <!-- Encabezado: datos de la empresa -->
             <StackPanel x:Name="PanelRecibo" Grid.Row="0">
-                <TextBlock Text="CAMFER MOTOS" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" />
-                <TextBlock Text="Manzana 43 Casa 32, Don Alberto" FontSize="9" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" />
-                <TextBlock Text="Tel: 3165162519" FontSize="9" HorizontalAlignment="Center" Margin="0,0,0,6" />
+                <TextBlock x:Name="TxtNegocioNombre" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" />
+                <TextBlock x:Name="TxtNegocioDireccion" FontSize="9" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" />
+                <TextBlock x:Name="TxtNegocioTelefono" FontSize="9" HorizontalAlignment="Center" Margin="0,0,0,6" />
                 <Separator Margin="0,0,0,6" />
 
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
@@ -85,7 +85,7 @@
                                 <TextBlock Grid.Column="0" Text="{Binding Product.Sku}" FontSize="9"
                                            Margin="0,0,4,0" TextTrimming="CharacterEllipsis" />
                                 <TextBlock Grid.Column="1" Text="{Binding Product.Nombre}" TextWrapping="Wrap" FontSize="9" Margin="0,0,4,0" />
-                                <TextBlock Grid.Column="2" Text="{Binding Cantidad, StringFormat=' x{0} '}" FontSize="9" />
+                                <TextBlock Grid.Column="2" Text="{Binding Cantidad, StringFormat=' x{0:0.##} '}" FontSize="9" />
                                 <TextBlock Grid.Column="3" Text="{Binding Subtotal, StringFormat='{}{0:C0}'}" FontSize="9" TextAlignment="Right" />
                             </Grid>
                         </DataTemplate>

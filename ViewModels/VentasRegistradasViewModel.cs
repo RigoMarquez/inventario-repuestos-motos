@@ -75,7 +75,7 @@ namespace InventarioRepuestos.ViewModels
                 return;
             }
 
-            // OJO: en la base de datos la fecha se guarda en UTC, pero el filtro
+            // En la base de datos la fecha se guarda en UTC, pero el filtro
             // es hora LOCAL. Convertimos el rango local [00:00 .. 23:59:59] a UTC
             // antes de consultar; si no, "hoy" saldría corrido 5 horas.
             DateTime desdeUtc = DateTime.SpecifyKind(FechaDesde.Date, DateTimeKind.Local).ToUniversalTime();

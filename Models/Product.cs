@@ -28,8 +28,8 @@ namespace InventarioRepuestos.Models
         // Margen REAL sobre el precio de venta ((precio - costo) / precio); no es markup sobre el costo.
         public decimal Margen => PrecioVenta > 0 ? (PrecioVenta - CostoPromedio) / PrecioVenta : 0;
 
-        // NUEVO: cuántos modelos de moto tiene este producto como compatibles.
-        // OJO: esto solo sale bien si quien consultó el producto usó
+        // Cuántos modelos de moto tiene este producto como compatibles.
+        // Esto solo sale bien si quien consultó el producto usó
         // .Include(p => p.Compatibilidades) - si no, Compatibilidades llega
         // vacía (no null, gracias al "= new()" de abajo) y esto daría 0
         // aunque en la base de datos SÍ existan compatibilidades reales.

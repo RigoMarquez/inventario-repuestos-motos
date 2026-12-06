@@ -77,7 +77,7 @@
                     </DataGridTextColumn>
                     <DataGridTextColumn Header="Cant." Binding="{Binding Datos.Cantidad}" Width="55" IsReadOnly="True" />
                     <DataGridTextColumn Header="Total" Binding="{Binding Datos.ValorTotal, StringFormat='{}{0:C0}'}" Width="85" IsReadOnly="True" />
-                    <!-- NUEVO (Fase 3): Estado con color (verde / naranja / rojo) -->
+                    <!-- Estado con color (verde / naranja / rojo) -->
                     <DataGridTemplateColumn Header="Estado" Width="135" IsReadOnly="True">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
@@ -100,7 +100,7 @@
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
 
-                    <!-- NUEVO (Fase 2): en qué se expande la línea (paquetes) -->
+                    <!-- En qué se expande la línea (paquetes) -->
                     <DataGridTemplateColumn Header="Se expande en" Width="230" IsReadOnly="True">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
@@ -110,7 +110,7 @@
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
 
-                    <!-- NUEVO (Fase 2): definir/editar el paquete de este código -->
+                    <!-- Definir/editar el paquete de este código -->
                     <DataGridTemplateColumn Header="Paquete" Width="130">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
@@ -137,7 +137,7 @@
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <!-- NUEVO: botón que muestra cuántos modelos compatibles sugirió
+                    <!-- Botón que muestra cuántos modelos compatibles sugirió
                          la IA, y abre el diálogo para revisarlos/editarlos -->
                     <DataGridTemplateColumn Header="Compatibilidad" Width="140">
                         <DataGridTemplateColumn.CellTemplate>

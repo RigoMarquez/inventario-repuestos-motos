@@ -22,7 +22,7 @@ namespace InventarioRepuestos.ViewModels
             Cargar();
         }
 
-        // ---------------- PROPIEDADES (con campanita, mismo patrón de siempre) ----------------
+        // ---------------- PROPIEDADES (con INotifyPropertyChanged, mismo patrón de siempre) ----------------
 
         private int _productosStockBajo;
         public int ProductosStockBajo
@@ -63,7 +63,7 @@ namespace InventarioRepuestos.ViewModels
 
         // Separado del constructor a propósito: así, si algún día quieres un
         // botón "Refrescar" en el dashboard, solo necesitas llamar Cargar()
-        // de nuevo - como todas las propiedades ya tienen su campanita, la
+        // de nuevo - como todas las propiedades ya notifican sus cambios, la
         // pantalla se actualizaría sola, sin tocar el XAML para nada.
         public void Cargar()
         {

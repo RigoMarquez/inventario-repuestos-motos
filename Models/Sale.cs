@@ -30,7 +30,7 @@ namespace InventarioRepuestos.Models
 
         public decimal? TotalEntregado { get; set; }   // solo aplica a pago en Efectivo (por eso es nullable); con Transferencia/Tarjeta queda null
 
-        // NUEVO: estado de anulación. La venta NO se borra (trazabilidad): se
+        // Estado de anulación. La venta NO se borra (trazabilidad): se
         // marca como anulada y se guarda cuándo. El NumeroFactura se conserva.
         public bool EstaAnulada { get; set; }
         public DateTime? FechaAnulacion { get; set; }
@@ -55,7 +55,7 @@ namespace InventarioRepuestos.Models
         [System.ComponentModel.DataAnnotations.Schema.NotMapped]
         public bool EsEfectivo => FormaPago == FormaPago.Efectivo;
 
-        // NUEVO: propiedades calculadas para la pantalla "Ventas Registradas".
+        // Propiedades calculadas para la pantalla "Ventas Registradas".
         // Estado legible ("Activa"/"Anulada") y si se puede anular (las ya
         // anuladas no muestran el botón).
         [System.ComponentModel.DataAnnotations.Schema.NotMapped]
@@ -82,7 +82,7 @@ namespace InventarioRepuestos.Models
         public List<InventoryMovement> MovimientosGenerados { get; set; } = new();
     }
 
-    // NUEVO: SaleItem ahora implementa INotifyPropertyChanged ("la campanita")
+    // SaleItem implementa INotifyPropertyChanged
     // para que el DataGrid de "Productos en esta venta" pueda EDITAR la cantidad
     // y avise cuando cambia; así el Total de la venta se recalcula solo.
     public class SaleItem : INotifyPropertyChanged

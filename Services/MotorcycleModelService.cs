@@ -38,7 +38,7 @@ namespace InventarioRepuestos.Services
             _context.SaveChanges();
         }
 
-        // OJO: si este modelo ya tiene compatibilidades asociadas, borrarlo podría
+        // Si este modelo ya tiene compatibilidades asociadas, borrarlo podría
         // fallar (o arrastrar esas filas también) según la configuración de borrado
         // en el AppDbContext. Revisar antes de usar en producción.
         public void Eliminar(int id)

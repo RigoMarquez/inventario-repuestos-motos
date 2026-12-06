@@ -43,11 +43,11 @@
                                     Width="2*"/>
 
                 <DataGridTextColumn Header="Stock actual"
-                                    Binding="{Binding StockActual}"
+                                    Binding="{Binding StockActual, StringFormat='{}{0:0.##}'}"
                                     Width="*"/>
 
                 <DataGridTextColumn Header="Stock mínimo"
-                                    Binding="{Binding StockMinimo}"
+                                    Binding="{Binding StockMinimo, StringFormat='{}{0:0.##}'}"
                                     Width="*"/>
 
             </DataGrid.Columns>

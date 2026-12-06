@@ -22,14 +22,14 @@ namespace InventarioRepuestos.Views
 
             DataContext = _viewModel;
 
-            // NUEVO: si pegan texto, solo se permite si son caracteres válidos
+            // Si pegan texto, solo se permite si son caracteres válidos
             // (ver los filtros más abajo).
             DataObject.AddPastingHandler(TxtUsuario, TxtUsuario_OnPaste);
             DataObject.AddPastingHandler(TxtRecibido, TxtRecibido_OnPaste);
             DataObject.AddPastingHandler(TxtDescuento, TxtDescuento_OnPaste);
         }
 
-        // ---- NUEVO: una sola ventana de venta a la vez ----
+        // ---- Una sola ventana de venta a la vez ----
 
         // Referencia a la ventana de venta abierta (null si no hay ninguna).
         // Es estática para que cualquier pantalla (Catálogo, menú, etc.) pueda
@@ -95,7 +95,7 @@ namespace InventarioRepuestos.Views
             _viewModel.QuitarItem(item);
         }
 
-        // NUEVO: abre "Gestión de Compatibilidad" con el producto de esta fila
+        // Abre "Gestión de Compatibilidad" con el producto de esta fila
         // ya preseleccionado, igual que el botón del Catálogo. El DataContext
         // del botón (dentro de una fila del DataGrid) es el Product de esa fila.
         private void BotonCompatibilidad_Click(object sender, RoutedEventArgs e)
@@ -105,7 +105,7 @@ namespace InventarioRepuestos.Views
             new CompatibilityManagementView(producto).Show();
         }
 
-        // ---- NUEVO: filtros de escritura de los campos ----
+        // ---- Filtros de escritura de los campos ----
 
         // Usuario: solo letras y espacios (incluye tildes y ñ, para "Juan Pérez").
         private static readonly Regex PatronSoloLetras = new(@"^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]+$");

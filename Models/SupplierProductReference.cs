@@ -13,13 +13,13 @@ namespace InventarioRepuestos.Models
     {
         public int Id { get; set; }
 
-        // NUEVO (Fase 1): nullable. Un código de proveedor PUEDE ser un "paquete"
+        // Nullable. Un código de proveedor PUEDE ser un "paquete"
         // (ej. una caja que trae 2 piezas distintas) y entonces no apunta a un
         // único producto. Para las referencias normales sigue lleno (es el respaldo).
         public int? ProductId { get; set; }
         public Product? Product { get; set; }
 
-        // NUEVO (Fase 1): las piezas que trae el código del proveedor.
+        // Las piezas que trae el código del proveedor.
         // Referencia normal = 1 componente (1 unidad, 100%).
         public List<SupplierProductReferenceComponent> Componentes { get; set; } = new();
 

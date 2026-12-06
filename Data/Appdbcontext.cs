@@ -63,14 +63,14 @@ namespace InventarioRepuestos.Data
                 .HasOne(spr => spr.Product)
                 .WithMany(p => p.ReferenciasProveedor)
                 .HasForeignKey(spr => spr.ProductId)
-                .IsRequired(false);   // NUEVO (Fase 1): puede ser un paquete sin producto único
+                .IsRequired(false);   // Puede ser un paquete sin producto único
 
             modelBuilder.Entity<SupplierProductReference>()
                 .HasOne(spr => spr.Supplier)
                 .WithMany(s => s.Referencias)
                 .HasForeignKey(spr => spr.SupplierId);
 
-            // NUEVO (Fase 1): componentes del código del proveedor (los "paquetes").
+            // Componentes del código del proveedor (los "paquetes").
             // Un mismo producto no puede repetirse dentro de una misma referencia.
             modelBuilder.Entity<SupplierProductReferenceComponent>()
                 .HasIndex(c => new { c.SupplierProductReferenceId, c.ProductId })

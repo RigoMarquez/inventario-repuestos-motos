@@ -19,7 +19,7 @@ namespace InventarioRepuestos.ViewModels
             Productos = new ObservableCollection<Product>(_productService.ObtenerTodos());
             Categorias = new ObservableCollection<Category>(_categoryService.ObtenerTodos());
 
-            // NUEVO: filtros de Categoría y Marca para la TABLA (distintos de
+            // Filtros de Categoría y Marca para la TABLA (distintos de
             // CategoriaSeleccionada, que es del FORMULARIO de crear/editar -
             // por eso estos llevan el sufijo "Filtro", para no chocar nombres).
             var todasLasCategorias = new Category { Id = -1, Nombre = "(Todas las categorías)" };
@@ -48,7 +48,7 @@ namespace InventarioRepuestos.ViewModels
 
         public ObservableCollection<Category> Categorias { get; private set; }
 
-        // ---------------- NUEVO: FILTROS DE LA TABLA (Categoría y Marca) ----------------
+        // ---------------- FILTROS DE LA TABLA (Categoría y Marca) ----------------
 
         public ObservableCollection<Category> CategoriasFiltro { get; }
 
@@ -235,7 +235,7 @@ namespace InventarioRepuestos.ViewModels
                 ProductoSeleccionado.StockMinimo = StockMinimo;
                 ProductoSeleccionado.PrecioVenta = PrecioVenta;
                 ProductoSeleccionado.Activo = Activo;
-                // OJO: StockActual y CostoPromedio NO se tocan aquí - esos solo
+                // StockActual y CostoPromedio NO se tocan aquí - esos solo
                 // deben cambiar a través de compras, ventas o ajustes manuales,
                 // nunca editándolos directamente desde este formulario.
 

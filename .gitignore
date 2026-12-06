@@ -9,10 +9,9 @@
 *.user
 *.suo
 
-# ---------- Archivos de configuración con datos sensibles ----------
-# OJO: esto excluye tu appsettings.json (tiene la contraseña de Postgres).
-# Si tu compañero necesita el suyo propio, se comparte aparte (no por GitHub),
-# o se sube un "appsettings.json.example" sin la contraseña real como plantilla.
+# ---------- Configuración local con datos sensibles ----------
+# appsettings.json contiene la contraseña de PostgreSQL y la API key de Gemini.
+# No se versiona; la plantilla pública es appsettings.example.json.
 appsettings.json
 
 # ---------- Archivos temporales del sistema operativo ----------
@@ -22,5 +21,9 @@ Thumbs.db
 # ---------- NuGet ----------
 packages/
 *.nupkg
+
+# ---------- Resultados de pruebas ----------
+TestResults/
+*.trx
 
 Properties/PublishProfiles/

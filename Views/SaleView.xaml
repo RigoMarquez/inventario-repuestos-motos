@@ -26,7 +26,7 @@
                          PreviewTextInput="TxtUsuario_PreviewTextInput" />
             </StackPanel>
 
-            <!-- NUEVO: forma de pago -->
+            <!-- Forma de pago -->
             <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                 <TextBlock Text="Forma de pago:" Width="90" VerticalAlignment="Center" />
                 <ComboBox ItemsSource="{Binding FormasPagoDisponibles}"
@@ -34,7 +34,7 @@
                           Width="150" />
             </StackPanel>
 
-            <!-- NUEVO: total entregado, SOLO visible si la forma de pago es Efectivo
+            <!-- Total entregado, SOLO visible si la forma de pago es Efectivo
                  (igual que en la factura del supermercado que revisamos) -->
             <StackPanel Orientation="Horizontal" Margin="0,0,0,8"
                         Visibility="{Binding EsEfectivo, Converter={StaticResource BoolToVis}}">
@@ -67,9 +67,9 @@
                         </DataGridTextColumn.ElementStyle>
                     </DataGridTextColumn>
                     <DataGridTextColumn Header="Marca" Binding="{Binding Marca}" Width="100" />
-                    <DataGridTextColumn Header="Stock" Binding="{Binding StockActual}" Width="80" />
+                    <DataGridTextColumn Header="Stock" Binding="{Binding StockActual, StringFormat='{}{0:0.##}'}" Width="80" />
                     <DataGridTextColumn Header="Precio" Binding="{Binding PrecioVenta, StringFormat='{}{0:C0}'}" Width="100" />
-                    <!-- NUEVO: botón de compatibilidad, igual que en el Catálogo.
+                    <!-- Botón de compatibilidad, igual que en el Catálogo.
                          Muestra el conteo real de modelos de moto compatibles y
                          abre Gestión de Compatibilidad con este producto ya cargado. -->
                     <DataGridTemplateColumn Header="Compatibilidad" Width="130">
@@ -84,10 +84,10 @@
 
             <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                 <TextBlock Text="Cantidad:" Width="80" VerticalAlignment="Center" />
-                <TextBox Text="{Binding CantidadItem, UpdateSourceTrigger=PropertyChanged}" Width="100" Padding="4" />
+                <TextBox Text="{Binding CantidadItem, UpdateSourceTrigger=PropertyChanged, StringFormat='{}{0:0.##}'}" Width="100" Padding="4" />
 
                 <TextBlock Text="Precio unitario:" Width="100" VerticalAlignment="Center" Margin="20,0,0,0" />
-                <TextBox Text="{Binding PrecioUnitarioItem, UpdateSourceTrigger=PropertyChanged}" Width="100" Padding="4" />
+                <TextBox Text="{Binding PrecioUnitarioItem, UpdateSourceTrigger=PropertyChanged, StringFormat='{}{0:0.##}'}" Width="100" Padding="4" />
             </StackPanel>
 
             <Button Content="Agregar producto a la venta" Click="BotonAgregarItem_Click"
@@ -98,7 +98,7 @@
             <!-- ================= ITEMS YA AGREGADOS ================= -->
             <TextBlock Text="Productos en esta venta" FontSize="16" FontWeight="Bold" Margin="0,0,0,10" />
 
-            <!-- NUEVO: la columna "Cantidad" es editable (doble clic). Las demás
+            <!-- La columna "Cantidad" es editable (doble clic). Las demás
                  quedan de solo lectura; CanUserAddRows=False evita la fila vacía. -->
             <DataGrid ItemsSource="{Binding Items}"
                       AutoGenerateColumns="False"
@@ -111,7 +111,7 @@
                             <Style TargetType="TextBlock" BasedOn="{StaticResource CeldaConWrap}" />
                         </DataGridTextColumn.ElementStyle>
                     </DataGridTextColumn>
-                    <DataGridTextColumn Header="Cantidad" Binding="{Binding Cantidad}" Width="80" />
+                    <DataGridTextColumn Header="Cantidad" Binding="{Binding Cantidad, StringFormat='{}{0:0.##}'}" Width="80" />
                     <DataGridTextColumn Header="Precio Unit." Binding="{Binding PrecioUnitario, StringFormat='{}{0:C0}'}" Width="100" IsReadOnly="True" />
                     <DataGridTemplateColumn Header="Quitar" Width="80" IsReadOnly="True">
                         <DataGridTemplateColumn.CellTemplate>

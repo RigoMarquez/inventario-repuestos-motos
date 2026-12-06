@@ -9,7 +9,7 @@ namespace InventarioRepuestos.DTOs
         public DateTime Fecha { get; set; }          // se llena en UTC
         public decimal Cantidad { get; set; }
 
-        // NUEVO: la fecha en hora local (Colombia), para MOSTRAR en pantalla.
+        // La fecha en hora local (Colombia), para MOSTRAR en pantalla.
         // En la BD se guarda en UTC; sin convertir, saldría 5 horas adelantada.
         // (Mismo patrón que Sale.FechaLocal, usado en el recibo.)
         public DateTime FechaLocal => Fecha.ToLocalTime();

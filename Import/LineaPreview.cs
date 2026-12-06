@@ -24,13 +24,13 @@ namespace InventarioRepuestos.Import
                 // dato "crudo" original que vino de Gemini.
                 ModelosCompatiblesPropuestos = new ObservableCollection<ModeloSugerido>(_datos.ModelosSugeridos);
 
-                // NUEVO (Fase 2): la expansión depende de la cantidad, refrescarla.
+                // La expansión depende de la cantidad, refrescarla.
                 OnPropertyChanged(nameof(TextoExpansion));
                 OnPropertyChanged(nameof(NombresExpansion));
             }
         }
 
-        // NUEVO: la lista editable de modelos compatibles para este producto.
+        // La lista editable de modelos compatibles para este producto.
         // Empieza con lo que la IA sugirió (puede venir vacía si no detectó
         // nada), y el usuario la puede modificar libremente en el diálogo de
         // "Editar compatibilidad" antes de confirmar la importación.
@@ -49,7 +49,7 @@ namespace InventarioRepuestos.Import
         // Texto corto para mostrar en el botón de la tabla, ej. "Compatibilidad (3)"
         public string TextoCompatibilidad => $"Compatibilidad ({ModelosCompatiblesPropuestos.Count})";
 
-        // NUEVO (Fase 2): componentes resueltos del código del proveedor.
+        // Componentes resueltos del código del proveedor.
         // Si trae 1 o más, la línea es un "paquete" (o una referencia normal
         // resuelta por su componente). Vacío = no reconocida por referencia.
         private ObservableCollection<ComponenteResuelto> _componentes = new();
@@ -122,7 +122,7 @@ namespace InventarioRepuestos.Import
 
         public bool Reconocida => ComponentesFinales.Count > 0;
 
-        // NUEVO (Fase 3): ¿algún componente final apunta a un producto DESACTIVADO?
+        // ¿algún componente final apunta a un producto DESACTIVADO?
         // Un producto inactivo no se ve en el Catálogo; hay que avisar antes de
         // sumarle stock (en silencio). Se refleja en la columna "Estado".
         public bool ContieneProductoInactivo =>

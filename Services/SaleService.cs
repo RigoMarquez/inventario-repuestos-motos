@@ -16,51 +16,39 @@ namespace InventarioRepuestos.Services
         }
 
         // ---------------- EL MÉTODO PRINCIPAL: REGISTRAR UNA VENTA ----------------
+
+        // La venta se guarda en dos pasos: primero para obtener el Id y armar el
+        // NumeroFactura, y luego para completar las notas de los movimientos.
+        // La transacción garantiza que, si el segundo paso falla, no quede una
+        // venta a medias ni stock descontado sin su movimiento correspondiente.
         public void RegistrarVenta(Sale venta, string usuario)
         {
-            // Validar que la venta tenga items
+            using var transaccion = _context.Database.IsRelational()
+                ? _context.Database.BeginTransaction()
+                : null;
+
+            try
+            {
+                RegistrarVentaInterno(venta, usuario);
+                transaccion?.Commit();
+            }
+            catch
+            {
+                transaccion?.Rollback();
+                throw;
+            }
+        }
+
+        private void RegistrarVentaInterno(Sale venta, string usuario)
+        {
             if (venta.Items == null || !venta.Items.Any())
                 throw new InvalidOperationException("La venta debe tener al menos un item.");
 
             venta.Usuario = usuario;
 
-            // Validar stock y actualizarlo
-            foreach (var item in venta.Items)
-            {
-                var producto = _context.Products.Find(item.ProductId)
-                    ?? throw new InvalidOperationException($"El producto con ID {item.ProductId} no existe.");
-
-                if (producto.StockActual < item.Cantidad)
-                    throw new InvalidOperationException(
-                        $"No hay suficiente stock para el producto {producto.Nombre}. Stock actual: {producto.StockActual}, cantidad solicitada: {item.Cantidad}.");
-
-                // Restar del stock
-                producto.StockActual -= item.Cantidad;
-
-                // Crear movimiento de inventario - se agrega SOLO a la lista de navegación
-                // de la venta; EF Core lo inserta solo al guardar, no hace falta además
-                // agregarlo a _context.InventoryMovements por separado (sería redundante).
-                var movimiento = new InventoryMovement
-                {
-                    ProductId = item.ProductId,
-                    Tipo = TipoMovimiento.Salida,
-                    Cantidad = item.Cantidad,
-                    Fecha = DateTime.UtcNow,
-                    Origen = "Venta",
-                    Usuario = usuario,
-                    // CORREGIDO: antes decía "Venta ID: {venta.Id}, ..." aquí mismo,
-                    // pero en este punto venta.Id TODAVÍA vale 0 (Postgres solo le
-                    // asigna el Id real al insertar la fila, en el SaveChanges() de
-                    // más abajo) - por eso todas las notas viejas mostraban "Venta ID: 0".
-                    // Dejamos la nota SIN el Id por ahora, y la completamos después.
-                    Nota = $"Producto: {producto.Nombre}"
-                };
-                venta.MovimientosGenerados.Add(movimiento);
-            }
-
-            // El subtotal y el total se calculan aquí mismo, para que nunca
-            // dependan de que quien construyó el objeto Sale los haya sumado
-            // bien a mano. El Total SIEMPRE es neto: Subtotal - Descuento.
+            // 1. Subtotal y descuento: se calculan y validan ANTES de tocar el
+            //    stock, para que un descuento inválido no deje productos
+            //    descontados en memoria.
             venta.Subtotal = venta.Items.Sum(i => i.Cantidad * i.PrecioUnitario);
 
             if (venta.Descuento < 0)
@@ -71,25 +59,55 @@ namespace InventarioRepuestos.Services
 
             venta.Total = venta.Subtotal - venta.Descuento;
 
-            // Guardar la venta y los cambios en el stock
+            // 2. Validar TODO el stock antes de modificar nada: si un ítem falla,
+            //    los anteriores no quedan descontados en memoria.
+            var productos = new List<(SaleItem Item, Product Producto)>();
+            foreach (var item in venta.Items)
+            {
+                var producto = _context.Products.Find(item.ProductId)
+                    ?? throw new InvalidOperationException($"El producto con ID {item.ProductId} no existe.");
+
+                if (producto.StockActual < item.Cantidad)
+                    throw new InvalidOperationException(
+                        $"No hay suficiente stock para el producto {producto.Nombre}. Stock actual: {producto.StockActual}, cantidad solicitada: {item.Cantidad}.");
+
+                productos.Add((item, producto));
+            }
+
+            // 3. Aplicar los cambios: descontar stock y crear el movimiento de
+            //    salida. Se agrega a la lista de navegación de la venta para que
+            //    EF Core resuelva el SaleId al guardar.
+            foreach (var (item, producto) in productos)
+            {
+                producto.StockActual -= item.Cantidad;
+
+                var movimiento = new InventoryMovement
+                {
+                    ProductId = item.ProductId,
+                    Tipo = TipoMovimiento.Salida,
+                    Cantidad = item.Cantidad,
+                    Fecha = DateTime.UtcNow,
+                    Origen = "Venta",
+                    Usuario = usuario,
+                    // El Id de la venta todavía es 0; la nota se completa abajo,
+                    // después del primer SaveChanges.
+                    Nota = $"Producto: {producto.Nombre}"
+                };
+                venta.MovimientosGenerados.Add(movimiento);
+            }
+
             _context.Sales.Add(venta);
             _context.SaveChanges();
 
-            // NUEVO: recién AQUÍ venta.Id ya tiene su valor real (asignado por
-            // Postgres en el SaveChanges de arriba) - completamos la Nota de
-            // cada movimiento con el Id correcto, antes de guardar de nuevo.
+            // Recién aquí venta.Id tiene su valor real: completamos las notas y
+            // generamos el número de factura antes del segundo guardado.
             foreach (var movimiento in venta.MovimientosGenerados)
             {
                 movimiento.Nota = $"Venta ID: {venta.Id}, {movimiento.Nota}";
             }
 
-            // El NumeroFactura se genera AQUÍ, no antes - porque venta.Id solo
-            // existe DESPUÉS de que SaveChanges() lo asigne (antes de guardar,
-            // Id vale 0 para cualquier registro nuevo). Es automático, único
-            // (viene del Id autogenerado por Postgres) y secuencial - ya no
-            // depende de que el usuario escriba nada a mano.
-            venta.NumeroFactura = $"V-{venta.Id:D6}";   // ej: "V-000001", "V-000002"...
-            _context.SaveChanges();   // segundo guardado, ahora con el número Y la nota ya corregidos
+            venta.NumeroFactura = $"V-{venta.Id:D6}";
+            _context.SaveChanges();
         }
 
         // ---------------- MÉTODOS AUXILIARES ----------------

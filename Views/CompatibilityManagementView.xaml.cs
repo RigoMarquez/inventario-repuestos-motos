@@ -21,7 +21,7 @@ namespace InventarioRepuestos.Views
             DataContext = _viewModel;
         }
 
-        // NUEVO: constructor "sobrecargado" (mismo nombre, distintos parámetros) -
+        // Constructor "sobrecargado" (mismo nombre, distintos parámetros) -
         // se usa cuando esta pantalla se abre desde el botón de Compatibilidad
         // del Catálogo, con el producto ya elegido. Reutiliza el constructor de
         // arriba (": this()") para no repetir la creación de Services/ViewModel,

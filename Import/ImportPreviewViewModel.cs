@@ -15,7 +15,7 @@ namespace InventarioRepuestos.Import
         private readonly SupplierService _supplierService;
         private readonly PurchaseOrderService _purchaseOrderService;
         private readonly PurchaseOrderAiImportService _aiImportService;
-        // NUEVO: para buscar/crear MotorcycleModel y asignar compatibilidades
+        // Para buscar/crear MotorcycleModel y asignar compatibilidades
         private readonly MotorcycleModelService _motorcycleModelService;
 
         public ImportPreviewViewModel(
@@ -96,7 +96,7 @@ namespace InventarioRepuestos.Import
         public ObservableCollection<Product> TodosLosProductos { get; }
 
         // Resumen rápido para mostrar en pantalla: cuántas se reconocieron solas.
-        // NUEVO (Fase 3): si hay líneas con productos inactivos, se agrega el aviso.
+        // Si hay líneas con productos inactivos, se agrega el aviso.
         public string ResumenReconocimiento
         {
             get
@@ -109,7 +109,7 @@ namespace InventarioRepuestos.Import
             }
         }
 
-        // NUEVO (Fase 3): líneas (reconocidas) que apuntan a algún producto inactivo;
+        // Líneas (reconocidas) que apuntan a algún producto inactivo;
         // la View lo usa para preguntar antes de confirmar.
         public int LineasConProductosInactivos => Lineas.Count(l => l.ContieneProductoInactivo);
 
@@ -167,7 +167,7 @@ namespace InventarioRepuestos.Import
                     // (ver el setter de Datos en LineaPreview.cs).
                     var lineaPreview = new LineaPreview { Datos = lineaLeida };
 
-                    // NUEVO (Fase 2): resolver el código a sus COMPONENTES.
+                    // Resolver el código a sus COMPONENTES.
                     // Si la referencia no tiene componentes pero sí ProductId,
                     // ObtenerComponentes devuelve 1 sintético (respaldo).
                     var componentes = _supplierService.ObtenerComponentes(
@@ -212,7 +212,7 @@ namespace InventarioRepuestos.Import
             OnPropertyChanged(nameof(LineasConProductosInactivos));
         }
 
-        // NUEVO (Fase 2): recarga los componentes de una línea desde la BD. Se usa
+        // Recarga los componentes de una línea desde la BD. Se usa
         // después de guardar el paquete en el diálogo "Definir paquete".
         public void ReresolverLinea(LineaPreview linea)
         {
@@ -243,7 +243,7 @@ namespace InventarioRepuestos.Import
 
         // El paso final: arma el PurchaseOrder real y lo entrega al Service que
         // ya construimos hace semanas - el mismo que usa la pantalla manual.
-        // AGREGADO: después de registrar la compra, también procesa las
+        // Después de registrar la compra, también procesa las
         // compatibilidades sugeridas/confirmadas de cada línea.
         public void ConfirmarImportacion(string usuario)
         {
@@ -261,7 +261,7 @@ namespace InventarioRepuestos.Import
                 return;
             }
 
-            // NUEVO (Fase 2): expandir cada línea a sus componentes. El total de la
+            // Expandir cada línea a sus componentes. El total de la
             // línea se reparte por % (residuo al último, para que sume EXACTO) y la
             // cantidad facturada se multiplica por las unidades por paquete.
             var items = new List<PurchaseOrderItem>();
@@ -309,7 +309,7 @@ namespace InventarioRepuestos.Import
             {
                 _purchaseOrderService.RegistrarCompra(orden, usuario);
 
-                // NUEVO: por cada línea, aplicar las compatibilidades que hayan
+                // Por cada línea, aplicar las compatibilidades que hayan
                 // quedado en ModelosCompatiblesPropuestos (sugeridas por la IA,
                 // y/o ajustadas a mano por el usuario en el diálogo de edición).
                 int compatibilidadesAplicadas = 0;
@@ -322,7 +322,7 @@ namespace InventarioRepuestos.Import
 
                         var modeloReal = BuscarOCrearModelo(modeloSugerido.Marca, modeloSugerido.Modelo);
 
-                        // NUEVO (Fase 2): en un paquete, la compatibilidad se aplica
+                        // En un paquete, la compatibilidad se aplica
                         // a TODOS los componentes (los duplicados no fallan).
                         foreach (var componente in linea.ComponentesFinales)
                         {

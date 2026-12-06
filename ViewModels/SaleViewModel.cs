@@ -37,7 +37,7 @@ namespace InventarioRepuestos.ViewModels
             private set { _numeroFactura = value; OnPropertyChanged(nameof(NumeroFactura)); }
         }
 
-        // Lista fija de opciones para el ComboBox - no necesita campanita porque
+        // Lista fija de opciones para el ComboBox - no necesita INotifyPropertyChanged porque
         // nunca cambia (son los 3 valores del enum FormaPago, siempre los mismos).
         public List<FormaPago> FormasPagoDisponibles { get; } =
             Enum.GetValues(typeof(FormaPago)).Cast<FormaPago>().ToList();
@@ -278,7 +278,7 @@ namespace InventarioRepuestos.ViewModels
             };
 
             Items.Add(nuevoItem);
-            EngancharItem(nuevoItem);   // NUEVO: escuchar cambios de cantidad de este item
+            EngancharItem(nuevoItem);   // Escuchar cambios de cantidad de este item
             RecalcularTotales();   // Subtotal, descuento y total son calculados
 
             ProductoParaAgregar = null;
@@ -290,12 +290,12 @@ namespace InventarioRepuestos.ViewModels
 
         public void QuitarItem(SaleItem item)
         {
-            DesengancharItem(item);   // NUEVO: dejar de escuchar este item
+            DesengancharItem(item);   // Dejar de escuchar este item
             Items.Remove(item);
             RecalcularTotales();
         }
 
-        // ---- NUEVO: edición directa de la cantidad en "Productos en esta venta" ----
+        // ---- Edición directa de la cantidad en "Productos en esta venta" ----
 
         // Nos suscribimos a cada item para enterarnos si le cambian la cantidad
         // (SaleItem ya implementa INotifyPropertyChanged). Al quitar el item nos
@@ -358,7 +358,7 @@ namespace InventarioRepuestos.ViewModels
             RecalcularTotales();
         }
 
-        // NUEVO: se usa cuando la venta se abre desde el botón "Vender" del
+        // Se usa cuando la venta se abre desde el botón "Vender" del
         // Catálogo, con el producto ya elegido. Deja el producto precargado en
         // "Productos en esta venta" con cantidad 1 y su precio de venta por
         // defecto, para que el usuario solo ajuste la cantidad y confirme.
@@ -395,7 +395,7 @@ namespace InventarioRepuestos.ViewModels
                     PrecioUnitario = producto.PrecioVenta
                 };
                 Items.Add(nuevoItem);
-                EngancharItem(nuevoItem);   // NUEVO: escuchar cambios de cantidad de este item
+                EngancharItem(nuevoItem);   // Escuchar cambios de cantidad de este item
             }
 
             RecalcularTotales();
@@ -410,7 +410,7 @@ namespace InventarioRepuestos.ViewModels
                 return;
             }
 
-            // NUEVO: el usuario es obligatorio, para saber quién hizo la venta.
+            // El usuario es obligatorio, para saber quién hizo la venta.
             if (string.IsNullOrWhiteSpace(usuario))
             {
                 MensajeResultado = "Escribe quién atiende la venta (campo Usuario).";
@@ -462,7 +462,7 @@ namespace InventarioRepuestos.ViewModels
             decimal? totalEntregado = null;
             if (FormaPagoSeleccionada == FormaPago.Efectivo)
             {
-                // NUEVO: con efectivo, el recibido es obligatorio...
+                // Con efectivo, el recibido es obligatorio...
                 if (string.IsNullOrWhiteSpace(TotalEntregadoTexto))
                 {
                     MensajeResultado = "Escribe cuánto dinero recibiste (campo Recibido).";

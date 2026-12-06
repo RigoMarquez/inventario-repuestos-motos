@@ -31,4 +31,14 @@
     <Folder Include="Import\" />
   </ItemGroup>
 
+  <!-- El proyecto de pruebas vive en una subcarpeta, pero es un proyecto aparte:
+       se excluye de los globs del proyecto principal para que no lo compile. -->
+  <ItemGroup>
+    <Compile Remove="InventarioRepuestos.Tests\**\*.cs" />
+    <None Remove="InventarioRepuestos.Tests\**" />
+    <Content Remove="InventarioRepuestos.Tests\**" />
+    <EmbeddedResource Remove="InventarioRepuestos.Tests\**" />
+    <Page Remove="InventarioRepuestos.Tests\**" />
+  </ItemGroup>
+
 </Project>

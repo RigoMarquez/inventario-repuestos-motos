@@ -20,7 +20,7 @@ namespace InventarioRepuestos.Import
             _supplierService = new InventarioRepuestos.Services.SupplierService(App.DbContext);
             _categoryService = new InventarioRepuestos.Services.CategoryService(App.DbContext);
             var purchaseOrderService = new InventarioRepuestos.Services.PurchaseOrderService(App.DbContext);
-            // NUEVO: necesario para buscar/crear MotorcycleModel y asignar compatibilidades
+            // Necesario para buscar/crear MotorcycleModel y asignar compatibilidades
             var motorcycleModelService = new InventarioRepuestos.Services.MotorcycleModelService(App.DbContext);
 
             // La API key sale del appsettings.json, igual que el connection string
@@ -60,7 +60,7 @@ namespace InventarioRepuestos.Import
 
         private void BotonConfirmar_Click(object sender, RoutedEventArgs e)
         {
-            // NUEVO (Fase 3): si hay líneas con productos inactivos, avisar antes de
+            // Si hay líneas con productos inactivos, avisar antes de
             // confirmar (sin bloquear). Si el usuario dice No, no se toca nada.
             int inactivos = _viewModel.LineasConProductosInactivos;
             if (inactivos > 0)
@@ -120,7 +120,7 @@ namespace InventarioRepuestos.Import
             }
         }
 
-        // NUEVO: abre el diálogo de compatibilidad para esta línea específica.
+        // Abre el diálogo de compatibilidad para esta línea específica.
         // Le pasamos DIRECTAMENTE la lista de la línea (ModelosCompatiblesPropuestos),
         // así que cualquier cambio que el usuario haga adentro ya queda aplicado
         // sin necesitar "recibir" nada de vuelta al cerrar el diálogo.
@@ -143,7 +143,7 @@ namespace InventarioRepuestos.Import
             linea.ModelosCompatiblesPropuestos = linea.ModelosCompatiblesPropuestos;
         }
 
-        // NUEVO (Fase 2): abre el diálogo para definir/editar el paquete de esta línea.
+        // Abre el diálogo para definir/editar el paquete de esta línea.
         // Al guardar, se re-resuelven los componentes y la línea se actualiza sola.
         private void BotonDefinirPaquete_Click(object sender, RoutedEventArgs e)
         {

@@ -7,7 +7,7 @@ using InventarioRepuestos.Services;
 
 namespace InventarioRepuestos.Import
 {
-    // NUEVO (Fase 2): ViewModel del diálogo "Definir paquete".
+    // ViewModel del diálogo "Definir paquete".
     // Define (o edita) cómo un código del proveedor se parte en componentes.
     public class DefinirPaqueteViewModel : INotifyPropertyChanged
     {

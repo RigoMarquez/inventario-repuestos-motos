@@ -499,7 +499,7 @@
                                    Text="{Binding FechaLocal, StringFormat='{}{0:dd/MM/yyyy HH:mm}'}"/>
 
                                             <TextBlock Grid.Column="3"
-                                   Text="{Binding Cantidad}"
+                                   Text="{Binding Cantidad, StringFormat='{}{0:0.##}'}"
                                    FontWeight="SemiBold"/>
 
                                         </Grid>

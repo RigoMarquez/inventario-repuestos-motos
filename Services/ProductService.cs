@@ -40,7 +40,7 @@ namespace InventarioRepuestos.Services
 
         public List<Product> ObtenerTodos()
         {
-            // NUEVO: Include(p => p.Compatibilidades) - sin esto, la propiedad
+            // Include(p => p.Compatibilidades) - sin esto, la propiedad
             // calculada Product.TextoCompatibilidad siempre mostraría "Sin
             // compatibilidad" en el Catálogo, aunque el producto SÍ tenga
             // modelos asignados en la base de datos (porque la lista llegaría
@@ -81,7 +81,7 @@ namespace InventarioRepuestos.Services
 
             return _context.Products
                 .Include(p => p.Category)
-                .Include(p => p.Compatibilidades)   // NUEVO: misma razón que en ObtenerTodos()
+                .Include(p => p.Compatibilidades)   // Misma razón que en ObtenerTodos()
                 .Where(p => p.Activo && p.Nombre.ToLower().Contains(textoBusqueda))
                 .ToList();
         }
@@ -135,7 +135,7 @@ namespace InventarioRepuestos.Services
             return _context.Products.Where(p => p.Activo).Sum(p => p.StockActual);
         }
 
-        // NUEVO: la lista de marcas DISTINTAS que existen en el catálogo, para
+        // La lista de marcas DISTINTAS que existen en el catálogo, para
         // el ComboBox de filtro del Catálogo. Distinct() quita los repetidos
         // (si tienes 55 productos "Kanuni", esto devuelve "Kanuni" una sola vez).
         // OrderBy() para que salgan alfabéticas en el desplegable, no en

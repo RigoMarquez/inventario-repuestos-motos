@@ -64,8 +64,12 @@
             <TextBlock Text="3. Revisa los productos detectados" FontSize="16" FontWeight="Bold" Margin="0,0,0,5" />
             <TextBlock Text="{Binding ResumenReconocimiento}" Foreground="DarkBlue" Margin="0,0,0,10" />
 
+            <TextBlock Text="Si la IA leyó mal una cantidad o un total, puedes corregirlo directamente en la tabla antes de confirmar."
+                       Foreground="DimGray" FontStyle="Italic" Margin="0,0,0,8" TextWrapping="Wrap" />
+
             <DataGrid ItemsSource="{Binding Lineas}"
                       AutoGenerateColumns="False"
+                      CanUserAddRows="False"
                       Height="300"
                       Margin="0,0,0,15">
                 <DataGrid.Columns>
@@ -75,8 +79,8 @@
                             <Style TargetType="TextBlock" BasedOn="{StaticResource CeldaConWrap}" />
                         </DataGridTextColumn.ElementStyle>
                     </DataGridTextColumn>
-                    <DataGridTextColumn Header="Cant." Binding="{Binding Datos.Cantidad}" Width="55" IsReadOnly="True" />
-                    <DataGridTextColumn Header="Total" Binding="{Binding Datos.ValorTotal, StringFormat='{}{0:C0}'}" Width="85" IsReadOnly="True" />
+                    <DataGridTextColumn Header="Cant." Binding="{Binding Datos.Cantidad, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, StringFormat='{}{0:0.##}'}" Width="55" />
+                    <DataGridTextColumn Header="Total" Binding="{Binding Datos.ValorTotal, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, StringFormat='{}{0:0.##}'}" Width="85" />
                     <!-- Estado con color (verde / naranja / rojo) -->
                     <DataGridTemplateColumn Header="Estado" Width="135" IsReadOnly="True">
                         <DataGridTemplateColumn.CellTemplate>

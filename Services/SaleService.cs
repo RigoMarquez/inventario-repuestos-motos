@@ -69,7 +69,7 @@ namespace InventarioRepuestos.Services
 
                 if (producto.StockActual < item.Cantidad)
                     throw new InvalidOperationException(
-                        $"No hay suficiente stock para el producto {producto.Nombre}. Stock actual: {producto.StockActual}, cantidad solicitada: {item.Cantidad}.");
+                        $"No hay suficiente stock para el producto {producto.Nombre}. Stock actual: {producto.StockActual:0.##}, cantidad solicitada: {item.Cantidad:0.##}.");
 
                 productos.Add((item, producto));
             }

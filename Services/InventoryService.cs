@@ -48,7 +48,7 @@ namespace InventarioRepuestos.Services
             {
                 if (producto.StockActual < cantidad)
                     throw new InvalidOperationException(
-                        $"No se puede ajustar: el producto solo tiene {producto.StockActual} unidades, se intentó restar {cantidad}.");
+                        $"No se puede ajustar: el producto solo tiene {producto.StockActual:0.##} unidades, se intentó restar {cantidad:0.##}.");
 
                 producto.StockActual -= cantidad;
                 // CostoPromedio nunca cambia al restar: quitar unidades no afecta

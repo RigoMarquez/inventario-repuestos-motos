@@ -264,7 +264,7 @@ namespace InventarioRepuestos.ViewModels
 
             if (CantidadItem > ProductoParaAgregar.StockActual)
             {
-                MensajeResultado = $"Stock insuficiente. Disponible: {ProductoParaAgregar.StockActual}";
+                MensajeResultado = $"Stock insuficiente. Disponible: {ProductoParaAgregar.StockActual:0.##}";
                 EsError = true;
                 return;
             }
@@ -338,7 +338,7 @@ namespace InventarioRepuestos.ViewModels
             }
             else if (stock.HasValue && item.Cantidad > stock.Value)
             {
-                MensajeResultado = $"Stock insuficiente para '{item.Product!.Nombre}'. Disponible: {stock.Value}.";
+                MensajeResultado = $"Stock insuficiente para '{item.Product!.Nombre}'. Disponible: {stock.Value:0.##}.";
                 EsError = true;
                 correccion = stock.Value;
             }
@@ -375,7 +375,7 @@ namespace InventarioRepuestos.ViewModels
 
             if (producto.StockActual < yaEnVenta + 1)
             {
-                MensajeResultado = $"Stock insuficiente para '{producto.Nombre}'. Disponible: {producto.StockActual}.";
+                MensajeResultado = $"Stock insuficiente para '{producto.Nombre}'. Disponible: {producto.StockActual:0.##}.";
                 EsError = true;
                 return;
             }

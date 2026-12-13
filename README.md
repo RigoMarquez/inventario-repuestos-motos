@@ -11,7 +11,7 @@ El objetivo no es solo "llevar el stock": es que el **costo real de cada repuest
 
 ![Panel principal](docs/screenshots/01-panel.png)
 
-> Las capturas tienen los precios y datos sensibles difuminados.
+> Capturas de la interfaz. La del catálogo tiene precios y marcas difuminados; la de venta muestra un ejemplo con descuento.
 
 ---
 

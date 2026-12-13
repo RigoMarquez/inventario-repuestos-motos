@@ -269,7 +269,7 @@ namespace InventarioRepuestos.ViewModels
         {
             var encontrados = string.IsNullOrWhiteSpace(TextoBusqueda)
                 ? _productService.ObtenerTodos()
-                : _productService.BuscarPorNombre(TextoBusqueda);
+                : _productService.BuscarPorNombreOSku(TextoBusqueda);
 
             if (CategoriaFiltro is not null && CategoriaFiltro.Id != -1)
                 encontrados = encontrados.Where(p => p.CategoryId == CategoriaFiltro.Id).ToList();

@@ -86,6 +86,22 @@ namespace InventarioRepuestos.Services
                 .ToList();
         }
 
+        // Búsqueda combinada para Gestión de Productos: sirve tanto para
+        // escribir el nombre como el SKU (ej. "IMCRB24"). No distingue
+        // mayúsculas/minúsculas y solo devuelve productos activos.
+        public List<Product> BuscarPorNombreOSku(string texto)
+        {
+            string textoBusqueda = (texto ?? string.Empty).Trim().ToLower();
+
+            return _context.Products
+                .Include(p => p.Category)
+                .Include(p => p.Compatibilidades)
+                .Where(p => p.Activo &&
+                       (p.Nombre.ToLower().Contains(textoBusqueda) ||
+                        p.Sku.ToLower().Contains(textoBusqueda)))
+                .ToList();
+        }
+
         public List<Product> ObtenerPorCategoria(int categoryId)
         {
             return _context.Products
